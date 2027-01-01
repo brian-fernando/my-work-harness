@@ -1,0 +1,7 @@
+{
+  "id": "/system.skills",
+  "title": "List skills",
+  "description": "Lists every discovered skill.",
+  "risk": "read",
+  "permission": "events.read"
+}

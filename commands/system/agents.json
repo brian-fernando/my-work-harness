@@ -1,0 +1,7 @@
+{
+  "id": "/system.agents",
+  "title": "List agents",
+  "description": "Lists every discovered agent with its status, permissions and fingerprint.",
+  "risk": "read",
+  "permission": "events.read"
+}

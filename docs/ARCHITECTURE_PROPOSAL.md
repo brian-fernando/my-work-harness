@@ -1,8 +1,7 @@
 # Architecture proposal (Milestone 1)
 
-Status: **stack decided, final approval pending**. No implementation code exists yet.
+Status: **approved**. Step 2 is in progress.
 Source: [HARNESS_MASTER_PROMPT_V2.1.md](../HARNESS_MASTER_PROMPT_V2.1.md)
-Mockup: [.harness/tasks/M1/mockups/command-center.html](../.harness/tasks/M1/mockups/command-center.html). It is deleted once Milestone 1 is approved.
 
 ## 1. What was found
 
@@ -30,7 +29,7 @@ One TypeScript application, running as one local process.
 | Language | TypeScript on Node.js 24 | Already installed. One language for server, UI and shared contracts |
 | Server | Fastify, with server-sent events | Small, and live updates only need to flow one way |
 | Contracts | Zod schemas | One definition validates agent messages, API input and configuration |
-| Database | SQLite through `better-sqlite3`, behind a repository interface | A single file, with no service to run. Includes full-text search for memory |
+| Database | SQLite through Node's built-in `node:sqlite`, behind our own `Database` class | A single file, with no service and nothing to compile. Includes full-text search for memory. Node still marks it experimental, so one module contains all use of it. `better-sqlite3` was the first choice, but has no ready-made build for this setup |
 | Dashboard | React and Vite, served by Fastify | No second server process |
 | Workflow diagrams | React Flow (`@xyflow/react`) | Interactive nodes, branches and inspection |
 | Styling | Tailwind CSS | Matches the specification |
@@ -45,7 +44,7 @@ Decided:
 1. **SQLite instead of PostgreSQL as the default.** It saves disk and memory. PostgreSQL can be a second adapter later.
 2. **Vite instead of Next.js.** A local dashboard gains nothing from server rendering.
 
-Part of the final approval:
+Also approved:
 
 3. **No Redis or vector database at first.** The job queue is stored in SQLite. Full-text search covers memory until it proves insufficient.
 4. **Governance and the sandbox are built before agents can write code.** See section 4.
