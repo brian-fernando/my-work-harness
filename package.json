@@ -1,0 +1,24 @@
+{
+  "name": "engineering-harness",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "harness": "node --disable-warning=ExperimentalWarning backend/cli.ts",
+    "check:types": "tsc --noEmit",
+    "check:tests": "vitest run",
+    "check": "pnpm run \"/^check:/\""
+  },
+  "devDependencies": {
+    "@types/node": "24",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

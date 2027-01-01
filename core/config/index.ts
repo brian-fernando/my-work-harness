@@ -1,0 +1,57 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { z } from 'zod';
+import { HarnessError, messageOf } from '../shared/errors.ts';
+
+export const ALWAYS_PROTECTED = ['main', 'develop', 'staging'] as const;
+export const CONFIG_FILE = 'harness.config.json';
+
+// Strict objects: a misspelled setting is an error, never silently ignored.
+const HarnessConfig = z.strictObject({
+  dataDir: z.string().min(1).default('.harness'),
+  logLevel: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
+  git: z
+    .strictObject({
+      integrationBranch: z.string().min(1).default('develop'),
+      /** Extra protected branches. main, develop and staging are always added. */
+      protectedBranches: z.array(z.string().min(1)).default([]),
+    })
+    .prefault({}),
+  limits: z
+    .strictObject({
+      maxTokensPerTask: z.int().positive().default(500_000),
+      maxSecondsPerTask: z.int().positive().default(3_600),
+      maxRetries: z.int().min(0).max(10).default(2),
+      maxParallelAgents: z.int().positive().max(16).default(3),
+      maxWorkflowDepth: z.int().positive().max(20).default(5),
+      maxCostUsdPerExecution: z.number().positive().default(5),
+      maxCostUsdPerProject: z.number().positive().default(50),
+    })
+    .prefault({}),
+  storage: z
+    .strictObject({
+      maxMegabytes: z.int().positive().default(2_048),
+      traceRetentionDays: z.int().positive().max(36_500).default(14),
+    })
+    .prefault({}),
+});
+export type HarnessConfig = z.infer<typeof HarnessConfig>;
+
+/** Reads harness.config.json from the given folder. Credentials never belong in this file. */
+export function loadConfig(root: string): HarnessConfig {
+  const path = join(root, CONFIG_FILE);
+  let raw: unknown = {};
+  if (existsSync(path)) {
+    try {
+      raw = JSON.parse(readFileSync(path, 'utf8').replace(/^\uFEFF/, ''));
+    } catch (error) {
+      throw new HarnessError('CONFIG_INVALID', `${path} is not valid JSON: ${messageOf(error)}`);
+    }
+  }
+  const parsed = HarnessConfig.safeParse(raw);
+  if (!parsed.success) throw new HarnessError('CONFIG_INVALID', `${path}:\n${z.prettifyError(parsed.error)}`);
+  const config = parsed.data;
+  config.dataDir = resolve(root, config.dataDir);
+  config.git.protectedBranches = [...new Set([...ALWAYS_PROTECTED, ...config.git.protectedBranches])];
+  return config;
+}

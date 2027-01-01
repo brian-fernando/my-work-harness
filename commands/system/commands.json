@@ -1,0 +1,7 @@
+{
+  "id": "/system.commands",
+  "title": "List commands",
+  "description": "Lists every command and whether it is available.",
+  "risk": "read",
+  "permission": "events.read"
+}

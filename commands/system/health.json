@@ -1,0 +1,7 @@
+{
+  "id": "/system.health",
+  "title": "System health",
+  "description": "Checks the database and reports what was discovered, including invalid definitions.",
+  "risk": "read",
+  "permission": "events.read"
+}

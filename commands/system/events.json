@@ -1,0 +1,7 @@
+{
+  "id": "/system.events",
+  "title": "Recent events",
+  "description": "Shows the latest entries of the event log.",
+  "risk": "read",
+  "permission": "events.read"
+}
