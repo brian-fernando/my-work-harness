@@ -225,9 +225,11 @@ describe('dashboard server over a real connection', () => {
     });
   }
   test('an unusual form of address cannot skip the sign-in', async () => {
-    const harness = open(tempDir());
+    const root = tempDir();
+    write(root, 'dist/index.html', '<h1>hi</h1>');
+    const harness = open(root);
     const { id } = harness.approvals.request({ operation: '/git.push', input: {}, actor: AGENT });
-    const server = buildServer(harness, { port: 4870 });
+    const server = buildServer(harness, { port: 4870, dist: `${root}/dist` });
     await server.listen({ host: '127.0.0.1', port: 0 });
     const port = (server.server.address() as { port: number }).port;
     const body = '{"decision":"approve"}';
