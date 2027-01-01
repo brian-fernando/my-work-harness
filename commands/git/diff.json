@@ -1,0 +1,7 @@
+{
+  "id": "/git.diff",
+  "title": "Show changes",
+  "description": "Shows what a working branch changes against its base.",
+  "risk": "read",
+  "permission": "git.read"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "/git.push",
+  "title": "Push",
+  "description": "Publishes one exact commit to a working branch. Needs an approval and never forces.",
+  "risk": "sensitive",
+  "permission": "git.write"
+}

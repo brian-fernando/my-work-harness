@@ -7,6 +7,8 @@ export type ErrorCode =
   | 'NOT_ENABLED'
   | 'PERMISSION_DENIED'
   | 'APPROVAL_REQUIRED'
+  | 'UNAUTHENTICATED'
+  | 'RATE_LIMITED'
   | 'UNAVAILABLE'
   | 'CONFLICT'
   | 'TIMEOUT';

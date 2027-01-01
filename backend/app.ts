@@ -1,15 +1,22 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import { AgentRegistry } from '../core/agent-registry/index.ts';
+import { ApprovalEngine } from '../core/approval-engine/index.ts';
 import { CommandRegistry } from '../core/command-registry/index.ts';
 import { type HarnessConfig, loadConfig } from '../core/config/index.ts';
 import { SYSTEM } from '../core/contracts/index.ts';
 import { Database, migrate } from '../core/database/index.ts';
 import { EventLog } from '../core/event-bus/index.ts';
+import { GitHubClient } from '../core/git-governance/github.ts';
+import { GitRunner } from '../core/git-governance/git-runner.ts';
+import { GitService } from '../core/git-governance/git-service.ts';
 import { createLogger, type Logger } from '../core/observability/logger.ts';
 import { Tracer } from '../core/observability/tracer.ts';
+import { OwnerAccount } from '../core/security/owner.ts';
+import { SecretStore } from '../core/security/secrets.ts';
 import { SkillRegistry } from '../core/skill-registry/index.ts';
 import { ToolRegistry } from '../core/tool-registry/index.ts';
+import { implementGitCommands } from './git-commands.ts';
 
 const MIGRATIONS = join(import.meta.dirname, '..', 'database', 'migrations');
 
@@ -23,13 +30,38 @@ export interface Harness {
   agents: AgentRegistry;
   commands: CommandRegistry;
   tools: ToolRegistry;
+  approvals: ApprovalEngine;
+  secrets: SecretStore;
+  owner: OwnerAccount;
+  git: GitService;
+  github: GitHubClient;
+  health(): Health;
   /** Reads all definition folders again. */
   refresh(): void;
   close(): void;
 }
 
+const Health = z.strictObject({
+  healthy: z.boolean(),
+  database: z.string(),
+  agents: z.record(z.string(), z.number()),
+  skills: z.number(),
+  commands: z.number(),
+  problems: z.array(z.strictObject({ path: z.string(), reason: z.string() })),
+  warnings: z.array(z.string()),
+});
+export type Health = z.infer<typeof Health>;
+
+export interface HarnessOptions {
+  logger?: Logger;
+  /** Replaces the key in the user's profile. For tests. */
+  masterKey?: () => Buffer;
+  /** Replaces the network. For tests. */
+  fetch?: typeof fetch;
+}
+
 /** Builds the harness from the definition folders and harness.config.json under root. */
-export function createHarness(root: string, options: { logger?: Logger } = {}): Harness {
+export function createHarness(root: string, options: HarnessOptions = {}): Harness {
   const config = loadConfig(root);
   const logger = options.logger ?? createLogger(config.logLevel);
   const db = new Database(join(config.dataDir, 'harness.db'));
@@ -42,7 +74,10 @@ export function createHarness(root: string, options: { logger?: Logger } = {}): 
 
     const skills = new SkillRegistry(join(root, 'skills'));
     const agents = new AgentRegistry(join(root, 'agents'), db, events, skills);
-    const services = { agents, events, tracer };
+    const approvals = new ApprovalEngine(db, events);
+    const secrets = new SecretStore(db, events, options.masterKey);
+    const token = async () => secrets.use('github.token');
+    const services = { agents, approvals, events, tracer };
     const commands = new CommandRegistry(join(root, 'commands'), services);
     const tools = new ToolRegistry(services);
     const harness: Harness = {
@@ -55,6 +90,12 @@ export function createHarness(root: string, options: { logger?: Logger } = {}): 
       agents,
       commands,
       tools,
+      approvals,
+      secrets,
+      owner: new OwnerAccount(db, events),
+      git: new GitService(root, config, db, events, new GitRunner(join(config.dataDir, 'no-hooks')), token),
+      github: new GitHubClient(token, options.fetch),
+      health: () => checkHealth(harness),
       refresh() {
         skills.refresh();
         agents.refresh();
@@ -64,6 +105,7 @@ export function createHarness(root: string, options: { logger?: Logger } = {}): 
     };
     // Before refresh(), so that definition files are checked against what the code requires.
     implementSystemCommands(harness);
+    implementGitCommands(harness);
     harness.refresh();
     return harness;
   } catch (error) {
@@ -72,50 +114,36 @@ export function createHarness(root: string, options: { logger?: Logger } = {}): 
   }
 }
 
-function implementSystemCommands({ db, skills, agents, commands, tools, events }: Harness): void {
+function checkHealth({ db, skills, agents, commands, tools }: Harness): Health {
+  const database = String(db.get('PRAGMA quick_check')?.['quick_check'] ?? 'no result');
+  const problems = [...skills.problems(), ...agents.problems(), ...commands.problems()];
+  const byStatus = { enabled: 0, disabled: 0, changed: 0, new: 0 };
+  for (const agent of agents.list()) byStatus[agent.status] += 1;
+  // Warnings, not problems, because an agent may list commands and tools that a later version adds.
+  const known = new Set([...commands.list(), ...tools.list()].map((item) => item.id));
+  const warnings = agents.list().flatMap(({ definition }) =>
+    [...definition.commands, ...definition.tools]
+      .filter((id) => !known.has(id))
+      .map((id) => `agent "${definition.id}" lists ${id}, which does not exist`),
+  );
+  return {
+    healthy: database === 'ok' && problems.length === 0,
+    database,
+    agents: byStatus,
+    skills: skills.list().length,
+    commands: commands.list().length,
+    problems,
+    warnings,
+  };
+}
+
+function implementSystemCommands({ skills, agents, commands, events, health }: Harness): void {
   const none = z.strictObject({});
   const rows = z.array(z.record(z.string(), z.unknown()));
   const timeoutMs = 10_000;
   const gate = { risk: 'read', permission: 'events.read' } as const;
 
-  // Not errors, because an agent may list commands and tools that a later version adds.
-  const unknownReferences = () => {
-    const known = new Set([...commands.list(), ...tools.list()].map((item) => item.id));
-    return agents.list().flatMap(({ definition }) =>
-      [...definition.commands, ...definition.tools]
-        .filter((id) => !known.has(id))
-        .map((id) => `agent "${definition.id}" lists ${id}, which does not exist`),
-    );
-  };
-
-  commands.implement('/system.health', gate, {
-    input: none,
-    output: z.strictObject({
-      healthy: z.boolean(),
-      database: z.string(),
-      agents: z.record(z.string(), z.number()),
-      skills: z.number(),
-      commands: z.number(),
-      problems: z.array(z.strictObject({ path: z.string(), reason: z.string() })),
-      warnings: z.array(z.string()),
-    }),
-    timeoutMs,
-    run: () => {
-      const database = String(db.get('PRAGMA quick_check')?.['quick_check'] ?? 'no result');
-      const problems = [...skills.problems(), ...agents.problems(), ...commands.problems()];
-      const byStatus = { enabled: 0, disabled: 0, changed: 0, new: 0 };
-      for (const agent of agents.list()) byStatus[agent.status] += 1;
-      return {
-        healthy: database === 'ok' && problems.length === 0,
-        database,
-        agents: byStatus,
-        skills: skills.list().length,
-        commands: commands.list().length,
-        problems,
-        warnings: unknownReferences(),
-      };
-    },
-  });
+  commands.implement('/system.health', gate, { input: none, output: Health, timeoutMs, run: health });
   commands.implement('/system.agents', gate, {
     input: none,
     output: rows,

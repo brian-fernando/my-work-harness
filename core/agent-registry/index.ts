@@ -20,9 +20,13 @@ export interface Agent {
   status: AgentStatus;
   /** Permissions in force now. Empty unless the agent is enabled. */
   granted: readonly Permission[];
+  /** Everything that an approval covers, for the person who reviews it. */
+  files: Readonly<Record<string, string>>;
+  /** Names of the files that differ from what was approved. */
+  changes: readonly string[];
 }
 
-type Discovered = Pick<Agent, 'definition' | 'systemPrompt' | 'fingerprint'>;
+type Discovered = Pick<Agent, 'definition' | 'systemPrompt' | 'fingerprint' | 'files'>;
 
 /** Loads agents/<agent-id>/. Discovery is automatic, but acting needs a user's approval. */
 export class AgentRegistry {
@@ -64,7 +68,16 @@ export class AgentRegistry {
           if (!skill) throw new Error(`skill "${id}" does not exist or is invalid`);
           return `${id}=${skill.checksum}`;
         });
+        const skillFiles = definition.skills.map((id) => {
+          const skill = this.#skills.get(id);
+          return [`skill ${id}`, `${skill.name} ${skill.version}: ${skill.description}\n\n${skill.instructions}`];
+        });
         agents.set(definition.id, {
+          files: {
+            'agent.json': json,
+            ...Object.fromEntries(DOCUMENTS.map((name, index) => [name, documents[index] ?? ''])),
+            ...Object.fromEntries(skillFiles),
+          },
           definition,
           systemPrompt: documents[0] ?? '',
           fingerprint: checksum([json, ...documents, ...skillChecksums]),
@@ -94,21 +107,22 @@ export class AgentRegistry {
   /** The fingerprint must be the one the user was shown, so a last-second change is not approved by accident. */
   approve(id: string, fingerprint: string, actor: Actor): Agent {
     requireUser(actor);
-    const { definition, fingerprint: current } = this.get(id);
+    const { definition, fingerprint: current, files } = this.get(id);
     if (current !== fingerprint) {
       throw new HarnessError('CONFLICT', `agent "${id}" changed since it was reviewed. Review it again`);
     }
     this.#db.transaction(() => {
       this.#db.run(
-        `INSERT INTO agent_approvals VALUES (:id, :fingerprint, :permissions, 1, :by, :at)
+        `INSERT INTO agent_approvals VALUES (:id, :fingerprint, :permissions, 1, :by, :at, :files)
          ON CONFLICT (agent_id) DO UPDATE SET fingerprint = excluded.fingerprint, permissions = excluded.permissions,
-           enabled = 1, approved_by = excluded.approved_by, approved_at = excluded.approved_at`,
+           files = excluded.files, enabled = 1, approved_by = excluded.approved_by, approved_at = excluded.approved_at`,
         {
           id,
           fingerprint,
           permissions: JSON.stringify(definition.permissions),
           by: actor.id,
           at: new Date().toISOString(),
+          files: JSON.stringify(checksums(files)),
         },
       );
       this.#events.append({
@@ -141,9 +155,16 @@ export class AgentRegistry {
           ? 'changed'
           : 'enabled';
     const granted = status === 'enabled' ? (JSON.parse(String(approval?.['permissions'])) as Permission[]) : [];
-    return { ...agent, status, granted };
+    const approved = JSON.parse(String(approval?.['files'] ?? '{}')) as Record<string, string>;
+    const current = checksums(agent.files);
+    const names = [...new Set([...Object.keys(current), ...Object.keys(approved)])];
+    const changes = approval ? names.filter((name) => current[name] !== approved[name]) : [];
+    return { ...agent, status, granted, changes };
   }
 }
+
+const checksums = (files: Readonly<Record<string, string>>): Record<string, string> =>
+  Object.fromEntries(Object.entries(files).map(([name, content]) => [name, checksum([content])]));
 
 function requireUser(actor: Actor): void {
   if (actor.kind !== 'user') throw new HarnessError('PERMISSION_DENIED', 'only a user can approve or disable agents');

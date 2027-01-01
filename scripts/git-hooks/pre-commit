@@ -1,0 +1,8 @@
+#!/bin/sh
+# installed by the engineering harness
+branch=$(git symbolic-ref --quiet --short HEAD | tr '[:upper:]' '[:lower:]')
+case "$branch" in
+  main|develop|staging)
+    echo "Refused: \"$branch\" is protected. Create a working branch and open a pull request." >&2
+    exit 1 ;;
+esac

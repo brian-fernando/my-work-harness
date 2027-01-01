@@ -1,0 +1,7 @@
+{
+  "id": "/git.pull-request",
+  "title": "Open a pull request",
+  "description": "Opens a pull request into a protected branch. Needs an approval. Merging is left to you.",
+  "risk": "sensitive",
+  "permission": "git.write"
+}

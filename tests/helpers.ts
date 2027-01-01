@@ -2,11 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { onTestFinished } from 'vitest';
-import { createHarness, type Harness } from '../backend/app.ts';
+import { createHarness, type Harness, type HarnessOptions } from '../backend/app.ts';
 import type { Actor } from '../core/contracts/index.ts';
 import { createLogger } from '../core/observability/logger.ts';
 
 export const USER: Actor = { kind: 'user', id: 'owner' };
+/** Has the format of a GitHub token, but was never one. Written in parts, so that scanners do not report it. */
+export const TOKEN = ['github', 'pat', 'x'.repeat(30)].join('_');
 export const quiet = createLogger('error', () => {});
 
 export function tempDir(): string {
@@ -49,8 +51,10 @@ export function writeAgent(root: string, overrides: Record<string, unknown> = {}
   for (const name of ['AGENT.md', 'SKILLS.md', 'COMMANDS.md']) write(root, `${folder}/${name}`, `# ${name}\n`);
 }
 
-export function open(root: string): Harness {
-  const harness = createHarness(root, { logger: quiet });
+const offline: typeof fetch = () => Promise.reject(new Error('tests have no network'));
+
+export function open(root: string, options: HarnessOptions = {}): Harness {
+  const harness = createHarness(root, { logger: quiet, masterKey: () => Buffer.alloc(32, 7), fetch: offline, ...options });
   onTestFinished(() => harness.close());
   return harness;
 }

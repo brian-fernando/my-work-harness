@@ -27,8 +27,8 @@ export function authorize(agents: AgentRegistry, actor: Actor, operation: Operat
       throw new HarnessError('PERMISSION_DENIED', `agent "${actor.id}" lacks permission ${operation.permission}`);
     }
   }
-  // The approval engine arrives in step 3. Until then nothing can approve a sensitive operation, so refuse it.
-  if (operation.risk === 'sensitive' || ALWAYS_SENSITIVE.includes(operation.permission)) {
-    throw new HarnessError('APPROVAL_REQUIRED', `${operation.id} needs an approval, and approvals are not available yet`);
-  }
 }
+
+/** True when the operation also needs an approval from a user, whoever asks for it. */
+export const needsApproval = (operation: Operation): boolean =>
+  operation.risk === 'sensitive' || ALWAYS_SENSITIVE.includes(operation.permission);
