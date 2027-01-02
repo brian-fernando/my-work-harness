@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { existsSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { HarnessConfig } from '../config/index.ts';
 import type { Actor } from '../contracts/index.ts';
 import type { Database, Row } from '../database/index.ts';
 import type { EventLog } from '../event-bus/index.ts';
+import type { Entry } from '../sandbox/tar.ts';
 import { findCredentials, redact } from '../security/redact.ts';
 import { HarnessError } from '../shared/errors.ts';
 import { assertWorkingBranch, branchName, type BranchType, isProtected } from './branches.ts';
@@ -28,6 +29,15 @@ export interface ManagedBranch {
   worktree: string;
   projectId?: string;
   taskId?: string;
+}
+
+/** A copy of files for the sandbox, and what differs from the folder they came from. */
+export interface Snapshot {
+  entries: Entry[];
+  withheld: string[];
+  submodules: string[];
+  /** Files that Git LFS keeps elsewhere. */
+  pointers: string[];
 }
 
 export interface BranchDiff {
@@ -117,6 +127,63 @@ export class GitService {
     const out = await this.#read(['ls-files', '--cached', '--stage', '-z']);
     const files = out.split('\0').filter((line) => line.startsWith('100')).map((line) => line.slice(line.indexOf('\t') + 1));
     return [...new Set(files)];
+  }
+
+  /**
+   * The files of a branch, or of the project folder, as they are now, for the sandbox. Read through Git, so that text has
+   * the line endings that Git stores, and files keep their modes, which Windows does not have. Ignored files, credential files and .npmrc stay out.
+   */
+  async snapshot(branch?: string): Promise<Snapshot> {
+    const cwd = branch === undefined ? this.#root : this.#managed(branch).worktree;
+    const index = resolve(cwd, await this.#read(['rev-parse', '--git-path', `harness-index-${randomUUID()}`], cwd));
+    try {
+      const run = async (args: string[], stdin?: string) =>
+        (await this.#git.run(args, { cwd, index, timeoutMs: NETWORK_MS, bytes: true, ...(stdin !== undefined && { stdin }) })).out;
+      // Starts from the user's own index, which knows about modes that were only staged and about sparse checkouts.
+      const own = resolve(cwd, await this.#read(['rev-parse', '--git-path', 'index'], cwd));
+      if (existsSync(own)) {
+        // Git compares this time with the times of the files to find those that changed right after it was written.
+        const { atime, mtime } = statSync(own);
+        copyFileSync(own, index);
+        utimesSync(index, atime, mtime);
+      }
+      const listed = Buffer.from(await run(['ls-files', '-v', '-z']), 'latin1').toString('utf8').split('\0');
+      // A lowercase letter marks files whose changes Git was told to ignore.
+      const unwatched = listed.filter((line) => /^[a-z] /.test(line));
+      // The letter S marks files that Git leaves alone. Those that are missing are outside a sparse checkout.
+      const skipped = listed.filter((line) => /^s /i.test(line) && existsSync(resolve(cwd, line.slice(2))));
+      for (const [option, lines] of [['--no-assume-unchanged', unwatched], ['--no-skip-worktree', skipped]] as const) {
+        if (lines.length > 0) await run(['update-index', option, '-z', '--stdin'], lines.map((line) => `${line.slice(2)}\0`).join(''));
+      }
+      // Nothing is written back to the folder, so a user's strict setting for line endings does not matter here.
+      await run(['-c', 'core.safecrlf=false', 'add', '--all', '--', '.']);
+      const list = Buffer.from(await run(['ls-files', '--stage', '-z']), 'latin1').toString('utf8');
+      const files = list.split('\0').filter(Boolean).map((line) => {
+        const [mode = '', id = ''] = line.split(' ');
+        return { mode, id, path: line.slice(line.indexOf('\t') + 1) };
+      });
+      const secret = ({ path }: { path: string }) => CREDENTIAL_FILE.test(path) || /(^|\/)\.npmrc$/i.test(path);
+      // Mode 160000 is another repository, whose files are not part of this one.
+      const wanted = files.filter((file) => file.mode !== '160000' && !secret(file));
+      const data = Buffer.from(await run(['cat-file', '--batch'], wanted.map(({ id }) => `${id}\n`).join('')), 'latin1');
+      let at = 0;
+      const entries = wanted.map(({ mode, path }): Entry => {
+        const start = data.indexOf('\n', at) + 1;
+        const size = Number(data.toString('latin1', at, start).split(' ')[2]);
+        at = start + size + 1;
+        return { path, content: data.subarray(start, start + size), kind: mode === '120000' ? 'link' : mode === '100755' ? 'executable' : 'file' };
+      });
+      const paths = (list: { path: string }[]) => list.map(({ path }) => path);
+      return {
+        entries,
+        withheld: paths(files.filter(secret)),
+        submodules: paths(files.filter(({ mode }) => mode === '160000')),
+        pointers: paths(entries.filter(({ content }) => content.length < 1_024 && content.toString('utf8').startsWith('version https://git-lfs.github.com/spec/'))),
+      };
+    } finally {
+      rmSync(index, { force: true });
+      rmSync(`${index}.lock`, { force: true });
+    }
   }
 
   /** Everything the branch changes against its base, including work that is not committed yet. */

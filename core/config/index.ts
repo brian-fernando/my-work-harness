@@ -44,6 +44,18 @@ const HarnessConfig = z.strictObject({
       maxCostUsdPerProject: z.number().positive().default(50),
     })
     .prefault({}),
+  /** For each container that runs the project's code. */
+  sandbox: z
+    .strictObject({
+      seconds: z.int().min(10).max(7_200).default(900),
+      memoryMb: z.int().min(512).max(65_536).default(4_096),
+      cpus: z.number().min(0.5).max(64).default(4),
+      diskMb: z.int().min(100).max(100_000).default(2_048),
+      maxParallel: z.int().min(1).max(8).default(2),
+      /** The only host that can be reached, and only while packages are installed. */
+      registry: z.string().regex(/^[a-z0-9-]+(\.[a-z0-9-]+)+$/, 'use a host name').default('registry.npmjs.org'),
+    })
+    .prefault({}),
   storage: z
     .strictObject({
       maxMegabytes: z.int().positive().default(2_048),

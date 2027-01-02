@@ -16,6 +16,8 @@ import { GitRunner } from '../core/git-governance/git-runner.ts';
 import { GitService } from '../core/git-governance/git-service.ts';
 import { createLogger, type Logger } from '../core/observability/logger.ts';
 import { Tracer } from '../core/observability/tracer.ts';
+import { createDocker, type Docker } from '../core/sandbox/docker.ts';
+import { Sandbox } from '../core/sandbox/index.ts';
 import { OwnerAccount } from '../core/security/owner.ts';
 import { SecretStore } from '../core/security/secrets.ts';
 import { SkillRegistry } from '../core/skill-registry/index.ts';
@@ -23,6 +25,7 @@ import { ToolRegistry } from '../core/tool-registry/index.ts';
 import { HarnessError } from '../core/shared/errors.ts';
 import { implementAgentCommands, registerAgentTools } from './agent-work.ts';
 import { implementGitCommands } from './git-commands.ts';
+import { implementSandboxCommands } from './sandbox-commands.ts';
 
 const MIGRATIONS = join(import.meta.dirname, '..', 'database', 'migrations');
 
@@ -43,6 +46,7 @@ export interface Harness {
   github: GitHubClient;
   ledger: UsageLedger;
   runtime: AgentRuntime;
+  sandbox: Sandbox;
   health(): Health;
   /** Reads all definition folders again. */
   refresh(): void;
@@ -68,6 +72,8 @@ export interface HarnessOptions {
   fetch?: typeof fetch;
   /** Replaces Claude. For tests. */
   provider?: ModelProvider;
+  /** Replaces Docker. For tests. */
+  docker?: Docker;
 }
 
 /** Builds the harness from the definition folders and harness.config.json under root. */
@@ -98,6 +104,8 @@ export function createHarness(root: string, options: HarnessOptions = {}): Harne
       if (!key) throw new HarnessError('UNAVAILABLE', 'agents need a Claude API key. Store it with: pnpm harness secret set claude.api-key');
       return new ClaudeProvider(config.claude, key, options.fetch);
     };
+    const git = new GitService(root, config, db, events, new GitRunner(join(config.dataDir, 'no-hooks')), token);
+    const docker = options.docker ?? createDocker(join(config.dataDir, 'docker'));
     const harness: Harness = {
       config,
       logger,
@@ -111,10 +119,11 @@ export function createHarness(root: string, options: HarnessOptions = {}): Harne
       approvals,
       secrets,
       owner: new OwnerAccount(db, events),
-      git: new GitService(root, config, db, events, new GitRunner(join(config.dataDir, 'no-hooks')), token),
+      git,
       github: new GitHubClient(token, options.fetch),
       ledger,
       runtime: new AgentRuntime({ agents, skills, tools, events, tracer, config, ledger, provider }),
+      sandbox: new Sandbox({ docker, db, events, git, config }),
       health: () => checkHealth(harness),
       refresh() {
         skills.refresh();
@@ -126,6 +135,7 @@ export function createHarness(root: string, options: HarnessOptions = {}): Harne
     // Before refresh(), so that definition files are checked against what the code requires.
     implementSystemCommands(harness);
     implementGitCommands(harness);
+    implementSandboxCommands(harness);
     registerAgentTools(root, harness);
     implementAgentCommands(harness);
     harness.refresh();

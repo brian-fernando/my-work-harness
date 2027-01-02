@@ -1,6 +1,6 @@
 # Architecture proposal (Milestone 1)
 
-Status: **approved**. Steps 1 to 3 are merged. Step 4 is built, except for the first analysis with a real Claude API key. See [GOVERNANCE.md](GOVERNANCE.md) and [AGENTS.md](AGENTS.md).
+Status: **approved**. Steps 1 to 4 are merged. The first analysis with a real Claude API key is still open. Step 5 is built. See [GOVERNANCE.md](GOVERNANCE.md), [AGENTS.md](AGENTS.md) and [SANDBOX.md](SANDBOX.md).
 Source: [HARNESS_MASTER_PROMPT_V2.1.md](../HARNESS_MASTER_PROMPT_V2.1.md)
 
 ## 1. What was found
@@ -96,7 +96,7 @@ Code written by an agent runs only in a Docker container. There is no fallback t
 
 - The container gets a copy of the task's files without `.git`, credentials or the Docker socket.
 - It has no network during tests and builds. Dependencies are installed in a separate step that can reach only the package registry, with install scripts disabled by default.
-- Dependencies are installed inside Linux, in a shared cache volume, because Windows packages with native code do not work there.
+- Dependencies are installed inside Linux, because Windows packages with native code do not work there. They are kept as an image that tasks with the same package lists share. A shared volume would let the code of one task change the packages of another.
 - If Docker is not running, analysis and previews still work, and execution waits. The PM reports the reason.
 
 ### Git strategy

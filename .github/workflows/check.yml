@@ -52,6 +52,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+        env:
+          # Windows runners cannot run Linux containers. On Linux, the sandbox tests must not be skipped.
+          SANDBOX_TESTS: ${{ runner.os == 'Linux' && 'required' || '' }}
       - run: pnpm build
       - run: pnpm audit --audit-level=high
 

@@ -20,7 +20,7 @@ export function tempDir(): string {
 export function write(root: string, path: string, content: unknown): void {
   const full = join(root, path);
   mkdirSync(dirname(full), { recursive: true });
-  writeFileSync(full, typeof content === 'string' ? content : JSON.stringify(content));
+  writeFileSync(full, typeof content === 'string' || Buffer.isBuffer(content) ? content : JSON.stringify(content));
 }
 
 export function agentJson(overrides: Record<string, unknown> = {}): Record<string, unknown> {

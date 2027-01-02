@@ -1,7 +1,7 @@
 {
   "id": "/qa.run",
   "title": "Run tests",
-  "description": "Runs the test suite in the sandbox and records the result.",
+  "description": "Runs the tests, or another script of package.json, in the sandbox and records the result.",
   "risk": "write",
   "permission": "sandbox.execute"
 }

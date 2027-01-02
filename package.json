@@ -11,8 +11,9 @@
     "harness": "node --disable-warning=ExperimentalWarning backend/cli.ts",
     "dashboard": "pnpm build && pnpm harness serve",
     "build": "vite build frontend",
+    "test": "vitest run",
     "check:types": "tsc --noEmit && tsc --noEmit -p frontend",
-    "check:tests": "vitest run",
+    "check:tests": "pnpm test",
     "check": "pnpm run \"/^check:/\""
   },
   "devDependencies": {

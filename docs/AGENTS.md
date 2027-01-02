@@ -1,6 +1,6 @@
 # Agents: set up, ask, limits and costs
 
-The harness has 14 agents: the Master Orchestrator, 11 specialists, the Project Manager and the Notification Agent. In this version they **read, analyze, review and plan**. They cannot change files, run code, use Git or contact anyone. That arrives with the sandbox and the task engine.
+The harness has 14 agents: the Master Orchestrator, 11 specialists, the Project Manager and the Notification Agent. In this version they **read, analyze, review and plan**. They cannot change files, run code, use Git or contact anyone. That arrives with the task engine. You can already run tests yourself, see [SANDBOX.md](SANDBOX.md).
 
 ## Set it up once
 

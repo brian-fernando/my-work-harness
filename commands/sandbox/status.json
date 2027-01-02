@@ -1,0 +1,7 @@
+{
+  "id": "/sandbox.status",
+  "title": "Sandbox status",
+  "description": "Shows whether code can run, what the sandbox stores in Docker, and the latest runs.",
+  "risk": "read",
+  "permission": "events.read"
+}
