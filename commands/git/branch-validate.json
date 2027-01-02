@@ -1,0 +1,7 @@
+{
+  "id": "/git.branch-validate",
+  "title": "Validate a branch",
+  "description": "Confirms that the harness may write to a branch.",
+  "risk": "read",
+  "permission": "git.read"
+}

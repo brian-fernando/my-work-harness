@@ -1,6 +1,6 @@
 # Architecture proposal (Milestone 1)
 
-Status: **approved**. Step 2 is in progress.
+Status: **approved**. Step 2 is waiting for its pull request to be merged. Step 3 is built. See [GOVERNANCE.md](GOVERNANCE.md).
 Source: [HARNESS_MASTER_PROMPT_V2.1.md](../HARNESS_MASTER_PROMPT_V2.1.md)
 
 ## 1. What was found
@@ -178,5 +178,5 @@ Used unless you correct them:
 | Repository host | GitHub |
 | Database and dashboard | SQLite and Vite |
 | V1 agent definitions | None exist. Write from V2.1 |
-| Repository visibility | **Open.** GitHub protects branches on public repositories, or on private ones with a paid plan. A private repository on a free account cannot meet the mandatory protection rule |
+| Repository visibility | Public, so GitHub can protect its branches at no cost. The rules are imported from `.github/rulesets`, which keeps administration rights away from the harness |
 | Email and text message providers | Later, before step 7. Recommended: email first |

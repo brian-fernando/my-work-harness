@@ -1,0 +1,7 @@
+{
+  "id": "/git.status",
+  "title": "Git status",
+  "description": "Shows the active branch and its uncommitted changes.",
+  "risk": "read",
+  "permission": "git.read"
+}

@@ -1,0 +1,67 @@
+name: Check
+
+on:
+  pull_request:
+    # edited: changing the target branch must run the check again.
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  branch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The branches follow the Git rules
+        env:
+          HEAD: ${{ github.head_ref }}
+          BASE: ${{ github.base_ref }}
+        run: |
+          working='^(feature|implementation|bugfix|vulnerability|hotfix|refactor|test|docs)/[A-Z][A-Z0-9]*-[0-9]+(-[a-z0-9]+)+$'
+          case "$HEAD:$BASE" in
+            develop:staging|staging:main) exit 0 ;;
+          esac
+          if ! printf '%s\n' "$HEAD" | grep -Eq "$working"; then
+            echo "::error::\"$HEAD\" is not a working branch"; exit 1
+          fi
+          case "$HEAD:$BASE" in
+            *:develop|hotfix/*:main|hotfix/*:staging|vulnerability/*) exit 0 ;;
+          esac
+          echo "::error::\"$HEAD\" must target develop"; exit 1
+
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+      - run: pnpm audit --audit-level=high
+
+  # The one check that GitHub requires. Its name is used in .github/rulesets and harness.config.json.
+  check:
+    if: always()
+    needs: [branch, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ needs.branch.result }} ${{ needs.test.result }}
+        run: test "$RESULTS" = "success success"

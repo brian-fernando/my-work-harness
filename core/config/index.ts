@@ -15,8 +15,15 @@ const HarnessConfig = z.strictObject({
       integrationBranch: z.string().min(1).default('develop'),
       /** Extra protected branches. main, develop and staging are always added. */
       protectedBranches: z.array(z.string().min(1)).default([]),
+      /** Base for hotfixes. */
+      productionBranch: z.string().min(1).default('main'),
+      /** Base for vulnerability fixes. Without it, the harness asks which one to use. */
+      securityBranch: z.string().min(1).optional(),
+      /** CI checks that GitHub must require before a merge. */
+      requiredChecks: z.array(z.string().min(1)).min(1).default(['check']),
     })
     .prefault({}),
+  dashboard: z.strictObject({ port: z.int().min(1_024).max(65_535).default(4_870) }).prefault({}),
   limits: z
     .strictObject({
       maxTokensPerTask: z.int().positive().default(500_000),

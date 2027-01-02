@@ -1,0 +1,7 @@
+{
+  "id": "/git.fetch",
+  "title": "Fetch",
+  "description": "Downloads the latest remote branches. Local branches do not change.",
+  "risk": "write",
+  "permission": "git.read"
+}

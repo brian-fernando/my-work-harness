@@ -1,0 +1,7 @@
+{
+  "id": "/git.branch-classify",
+  "title": "Classify a request",
+  "description": "Suggests a branch type for a request, or lists the candidates when it is ambiguous.",
+  "risk": "read",
+  "permission": "git.read"
+}

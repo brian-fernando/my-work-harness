@@ -1,0 +1,9 @@
+#!/bin/sh
+# installed by the engineering harness
+while read -r _ _ target _; do
+  case "$(printf %s "$target" | tr '[:upper:]' '[:lower:]')" in
+    refs/heads/main|refs/heads/develop|refs/heads/staging)
+      echo "Refused: \"${target#refs/heads/}\" is protected. Push a working branch and open a pull request." >&2
+      exit 1 ;;
+  esac
+done

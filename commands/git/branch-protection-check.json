@@ -1,0 +1,7 @@
+{
+  "id": "/git.branch-protection-check",
+  "title": "Check GitHub protection",
+  "description": "Asks GitHub whether the protected branches are really protected.",
+  "risk": "read",
+  "permission": "git.read"
+}

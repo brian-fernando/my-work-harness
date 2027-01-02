@@ -1,0 +1,7 @@
+{
+  "id": "/git.branch-list",
+  "title": "List branches",
+  "description": "Lists branches and shows which ones are protected or were created by the harness.",
+  "risk": "read",
+  "permission": "git.read"
+}

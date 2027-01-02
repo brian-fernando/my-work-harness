@@ -1,17 +1,20 @@
 import { z } from 'zod';
 import type { AgentRegistry } from '../agent-registry/index.ts';
+import type { ApprovalEngine } from '../approval-engine/index.ts';
 import type { Actor, NewEvent } from '../contracts/index.ts';
 import type { EventLog } from '../event-bus/index.ts';
 import type { Tracer } from '../observability/tracer.ts';
 import { HarnessError, messageOf } from '../shared/errors.ts';
 import { redact } from './redact.ts';
-import { authorize, type Operation } from './authorize.ts';
+import { authorize, needsApproval, type Operation } from './authorize.ts';
 
 export interface InvocationContext {
   actor: Actor;
   projectId?: string;
   taskId?: string;
   correlationId?: string;
+  /** An approval to spend on this call, if the operation needs one. */
+  approvalId?: string;
 }
 
 export interface Handler<I extends z.ZodType = z.ZodType, O extends z.ZodType = z.ZodType> {
@@ -20,15 +23,20 @@ export interface Handler<I extends z.ZodType = z.ZodType, O extends z.ZodType = 
   /** Cannot interrupt code that blocks the thread, so run() must not block. */
   timeoutMs: number;
   run: (input: z.output<I>, context: InvocationContext & { signal: AbortSignal }) => unknown;
+  /** Extra facts for the person who approves the operation. May throw, so that nobody is asked about something impossible. */
+  preview?: (input: z.output<I>, context: InvocationContext & { signal: AbortSignal }) => unknown;
+  /** Where the operation goes. An approval does not count if this changes before it is used. */
+  destination?: () => Promise<string>;
 }
 
 export interface InvocationServices {
   agents: AgentRegistry;
+  approvals: ApprovalEngine;
   events: EventLog;
   tracer: Tracer;
 }
 
-/** The single path for running a command or tool: authorize, validate, run with a time limit, record. */
+/** The single path for running a command or tool: authorize, validate, check the approval, run with a time limit, record. */
 export async function invoke(
   services: InvocationServices,
   operation: Operation,
@@ -44,6 +52,7 @@ export async function invoke(
   try {
     authorize(agents, context.actor, operation);
     input = parse(handler.input, rawInput, 'INVALID_INPUT', operation.id);
+    if (needsApproval(operation)) await requireApproval(services, operation, handler, input, context);
   } catch (error) {
     record('denied', failure(error));
     throw error;
@@ -64,6 +73,26 @@ export async function invoke(
     record('failed', { ...failure(error), durationMs: Math.round(performance.now() - start) });
     throw error;
   }
+}
+
+/** Spends the given approval, or asks a user for one and throws. */
+async function requireApproval(
+  { approvals }: InvocationServices,
+  operation: Operation,
+  handler: Handler,
+  input: unknown,
+  context: InvocationContext,
+): Promise<void> {
+  const { actor, projectId, taskId, approvalId } = context;
+  const request = async () => ({
+    operation: operation.id, input, actor, projectId, taskId, destination: await handler.destination?.(),
+  });
+  if (approvalId !== undefined) return approvals.use(approvalId, await request());
+  const details = handler.preview
+    ? await withTimeout(handler.timeoutMs, operation.id, (signal) => handler.preview?.(input, { ...context, signal }))
+    : {};
+  const { id, status } = approvals.request(await request(), details);
+  throw new HarnessError('APPROVAL_REQUIRED', `${operation.id} needs an approval. Approval ${id} is ${status}`);
 }
 
 /** Records an attempt that cannot reach invoke(), such as an unknown tool, and returns the error to throw. */

@@ -1,0 +1,7 @@
+{
+  "id": "/git.commit",
+  "title": "Commit",
+  "description": "Commits changes to a working branch. Protected branches are refused.",
+  "risk": "write",
+  "permission": "git.write"
+}

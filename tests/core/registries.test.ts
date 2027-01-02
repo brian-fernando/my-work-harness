@@ -128,7 +128,7 @@ describe('command registry', () => {
     const run = (name: string) => commands.execute(`/system.${name}`, {}, { actor: USER });
     await expect(run('agents')).resolves.toMatchObject([{ id: AGENT.id, status: 'new' }]);
     await expect(run('skills')).resolves.toMatchObject([{ id: 'api-design' }]);
-    await expect(run('commands')).resolves.toHaveLength(5);
+    await expect(run('commands')).resolves.toHaveLength(commands.list().length);
     await expect(run('events')).resolves.not.toHaveLength(0);
     await expect(run('health')).resolves.toMatchObject({
       healthy: true, warnings: [expect.stringContaining('/future.thing'), expect.stringContaining('repo.read-file')],

@@ -1,0 +1,7 @@
+{
+  "id": "/git.branch-create",
+  "title": "Create a working branch",
+  "description": "Creates a task branch in its own worktree, starting from the approved base branch.",
+  "risk": "write",
+  "permission": "git.write"
+}

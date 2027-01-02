@@ -78,9 +78,14 @@ export class EventLog {
       .map(toEvent);
   }
 
-  latest(limit = 20): HarnessEvent[] {
+  /** The newest events, oldest first. The pattern may use *, as in "git.*". Pass beforeSeq to page back. */
+  latest(limit = 20, { pattern = '*', beforeSeq }: { pattern?: string; beforeSeq?: number | undefined } = {}): HarnessEvent[] {
     return this.#db
-      .all('SELECT * FROM events ORDER BY seq DESC LIMIT :limit', { limit: Math.min(Math.max(limit, 1), 1_000) })
+      .all(
+        `SELECT * FROM events WHERE type GLOB :pattern AND (:beforeSeq IS NULL OR seq < :beforeSeq)
+         ORDER BY seq DESC LIMIT :limit`,
+        { pattern, beforeSeq: beforeSeq ?? null, limit: Math.min(Math.max(limit, 1), 1_000) },
+      )
       .map(toEvent)
       .reverse();
   }
