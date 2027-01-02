@@ -1,0 +1,7 @@
+{
+  "id": "/pm.agent",
+  "title": "Report on an agent",
+  "description": "Shows what one agent is doing.",
+  "risk": "read",
+  "permission": "task.read"
+}

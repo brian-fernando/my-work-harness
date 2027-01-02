@@ -1,0 +1,55 @@
+{
+  "id": "frontend-engineer",
+  "name": "Frontend Engineer",
+  "kind": "specialist",
+  "role": "Builds the user interface",
+  "description": "Plans and reviews interface code: components, state, accessibility and speed.",
+  "responsibilities": [
+    "Plan interface changes",
+    "Design components and state",
+    "Review interface code"
+  ],
+  "skills": [
+    "component-design",
+    "accessibility",
+    "frontend-performance",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/fe.plan",
+    "/fe.review",
+    "/fe.implement"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history",
+    "git.diff"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Plans reuse existing components",
+    "Loading, empty and error states are covered"
+  ]
+}

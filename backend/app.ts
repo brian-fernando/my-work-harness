@@ -1,6 +1,10 @@
 import { join } from 'node:path';
 import { z } from 'zod';
 import { AgentRegistry } from '../core/agent-registry/index.ts';
+import { ClaudeProvider } from '../core/agent-runtime/claude.ts';
+import { AgentRuntime } from '../core/agent-runtime/index.ts';
+import { UsageLedger } from '../core/agent-runtime/ledger.ts';
+import type { ModelProvider } from '../core/agent-runtime/provider.ts';
 import { ApprovalEngine } from '../core/approval-engine/index.ts';
 import { CommandRegistry } from '../core/command-registry/index.ts';
 import { type HarnessConfig, loadConfig } from '../core/config/index.ts';
@@ -16,6 +20,8 @@ import { OwnerAccount } from '../core/security/owner.ts';
 import { SecretStore } from '../core/security/secrets.ts';
 import { SkillRegistry } from '../core/skill-registry/index.ts';
 import { ToolRegistry } from '../core/tool-registry/index.ts';
+import { HarnessError } from '../core/shared/errors.ts';
+import { implementAgentCommands, registerAgentTools } from './agent-work.ts';
 import { implementGitCommands } from './git-commands.ts';
 
 const MIGRATIONS = join(import.meta.dirname, '..', 'database', 'migrations');
@@ -35,6 +41,8 @@ export interface Harness {
   owner: OwnerAccount;
   git: GitService;
   github: GitHubClient;
+  ledger: UsageLedger;
+  runtime: AgentRuntime;
   health(): Health;
   /** Reads all definition folders again. */
   refresh(): void;
@@ -58,6 +66,8 @@ export interface HarnessOptions {
   masterKey?: () => Buffer;
   /** Replaces the network. For tests. */
   fetch?: typeof fetch;
+  /** Replaces Claude. For tests. */
+  provider?: ModelProvider;
 }
 
 /** Builds the harness from the definition folders and harness.config.json under root. */
@@ -73,13 +83,21 @@ export function createHarness(root: string, options: HarnessOptions = {}): Harne
     tracer.prune(config.storage.traceRetentionDays);
 
     const skills = new SkillRegistry(join(root, 'skills'));
-    const agents = new AgentRegistry(join(root, 'agents'), db, events, skills);
+    const agents = new AgentRegistry(join(root, 'agents'), db, events, skills, (id) => commands.instructionsFor(id));
     const approvals = new ApprovalEngine(db, events);
     const secrets = new SecretStore(db, events, options.masterKey);
     const token = async () => secrets.use('github.token');
     const services = { agents, approvals, events, tracer };
     const commands = new CommandRegistry(join(root, 'commands'), services);
     const tools = new ToolRegistry(services);
+    const ledger = new UsageLedger(db, events);
+    ledger.closeAbandoned();
+    const provider = () => {
+      if (options.provider) return options.provider;
+      const key = secrets.use('claude.api-key');
+      if (!key) throw new HarnessError('UNAVAILABLE', 'agents need a Claude API key. Store it with: pnpm harness secret set claude.api-key');
+      return new ClaudeProvider(config.claude, key, options.fetch);
+    };
     const harness: Harness = {
       config,
       logger,
@@ -95,17 +113,21 @@ export function createHarness(root: string, options: HarnessOptions = {}): Harne
       owner: new OwnerAccount(db, events),
       git: new GitService(root, config, db, events, new GitRunner(join(config.dataDir, 'no-hooks')), token),
       github: new GitHubClient(token, options.fetch),
+      ledger,
+      runtime: new AgentRuntime({ agents, skills, tools, events, tracer, config, ledger, provider }),
       health: () => checkHealth(harness),
       refresh() {
         skills.refresh();
-        agents.refresh();
         commands.refresh();
+        agents.refresh();
       },
       close: () => db.close(),
     };
     // Before refresh(), so that definition files are checked against what the code requires.
     implementSystemCommands(harness);
     implementGitCommands(harness);
+    registerAgentTools(root, harness);
+    implementAgentCommands(harness);
     harness.refresh();
     return harness;
   } catch (error) {
@@ -126,6 +148,11 @@ function checkHealth({ db, skills, agents, commands, tools }: Harness): Health {
       .filter((id) => !known.has(id))
       .map((id) => `agent "${definition.id}" lists ${id}, which does not exist`),
   );
+  const owners = new Map(agents.list().map(({ definition }) => [definition.id, definition.commands]));
+  for (const { id, agent } of commands.list()) {
+    if (!agent || owners.get(agent)?.includes(id)) continue;
+    warnings.push(owners.has(agent) ? `command ${id} is missing from the list of agent "${agent}"` : `command ${id} names agent "${agent}", which does not exist or did not load`);
+  }
   return {
     healthy: database === 'ok' && problems.length === 0,
     database,
@@ -161,7 +188,7 @@ function implementSystemCommands({ skills, agents, commands, events, health }: H
     input: none,
     output: rows,
     timeoutMs,
-    run: () => commands.list().map(({ id, title, risk, available }) => ({ id, title, risk, available })),
+    run: () => commands.list().map(({ id, title, agent, risk, available }) => ({ id, title, agent: agent ?? '', risk, available })),
   });
   commands.implement('/system.skills', gate, {
     input: none,

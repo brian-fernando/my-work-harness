@@ -1,0 +1,9 @@
+{
+  "id": "/orchestrator.analyze",
+  "title": "Analyze a request",
+  "description": "Examines a request and returns questions, recommendations, feasibility, risks, suggested agents and an approach.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "orchestrator",
+  "instructions": "Analyze the request before anyone plans or builds it. Give a broad first assessment, not a task list.\nLook at the parts of the project that the request touches, the documented decisions about them, and the list of agents.\nReport:\n- summary: the outcome as you understand it, and whether it is feasible now, feasible with conditions, or not feasible.\n- deliverables: one item \"Feasibility:\" with the evidence and the main difficulty, one item \"Approach:\" with the suggested way to do it and why, and one item \"Agent:\" for each suggested agent with its part of the work.\n- questions: only gaps that would change the approach, each with your recommended answer.\n- risks: the risks of the approach, worst first, each with a mitigation.\n- recommendations: improvements the user did not ask for, and assumptions they should confirm.\n- knownIssues: existing problems in the project that get in the way.\n- nextSteps: which command from commands/ to use next (agents carry out only those with an agent field), and what has to be answered before it."
+}

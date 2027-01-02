@@ -1,0 +1,9 @@
+{
+  "id": "/ai.review",
+  "title": "Review model use",
+  "description": "Reviews existing code that uses a model for quality, cost, safety and failure behavior.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "ai-ml-engineer",
+  "instructions": "Review the existing model use named in the request. If no place is named, search for model calls and review the most important path. Say what you left out.\nFollow one request from its input to the place where the answer is used. Check what data leaves the project, output validation, retries, refusals and cut-off answers, limits on tokens and cost, logging, and the evidence for quality.\n- summary: whether the use is sound as it is, and the most serious finding.\n- deliverables: first the path you traced, then one item per confirmed defect, most serious first: file and line, the situation that triggers it, the effect and the fix.\n- knownIssues: model calls and checks you left out or could not see.\n- risks: weaknesses that depend on something you could not confirm.\n- recommendations: improvements that are not defects.\n- nextSteps: what to fix or measure first.\nDo not redesign the feature. If the design itself is the problem, say so and point to /ai.design."
+}

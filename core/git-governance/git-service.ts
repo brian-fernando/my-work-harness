@@ -12,7 +12,8 @@ import type { GitRunner } from './git-runner.ts';
 
 const NETWORK_MS = 120_000;
 const MAX_PATCH = 200_000;
-const CREDENTIAL_FILE = /(^|\/)(\.env(\.(?!example$)[^/]*)?|id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|pfx|p12|key))$/i;
+const DIFF = ['diff', '--no-ext-diff', '--no-textconv', '--no-color', '--submodule=short'];
+export const CREDENTIAL_FILE = /(^|\/)(\.env(\.(?!example$)[^/]*)?|id_(rsa|dsa|ecdsa|ed25519)|[^/]+\.(pem|pfx|p12|key))$/i;
 
 export interface GitContext {
   actor: Actor;
@@ -27,6 +28,12 @@ export interface ManagedBranch {
   worktree: string;
   projectId?: string;
   taskId?: string;
+}
+
+export interface BranchDiff {
+  files: string[];
+  truncated: boolean;
+  patch: string;
 }
 
 export interface CreateBranch {
@@ -105,21 +112,45 @@ export class GitService {
     });
   }
 
+  /** Regular files that Git tracks. Ignored and untracked files, links and submodules are left out. */
+  async trackedFiles(): Promise<string[]> {
+    const out = await this.#read(['ls-files', '--cached', '--stage', '-z']);
+    const files = out.split('\0').filter((line) => line.startsWith('100')).map((line) => line.slice(line.indexOf('\t') + 1));
+    return [...new Set(files)];
+  }
+
   /** Everything the branch changes against its base, including work that is not committed yet. */
-  async diff(branch: string): Promise<{ files: string[]; patch: string; truncated: boolean }> {
+  async diff(branch: string): Promise<BranchDiff> {
+    const [files, patch] = await Promise.all([this.#changedFiles(branch), this.#patch(branch)]);
+    return { files, ...shorten(patch) };
+  }
+
+  /** The same for agents, without the contents of credential files and of files that contain something like a secret. */
+  async diffForAgents(branch: string, prefix = ''): Promise<BranchDiff & { withheld: string[] }> {
+    // Judged by whole files. A short patch can show a key without the line that tells what it is.
+    const [files, patch, whole] = await Promise.all([this.#changedFiles(branch), this.#patch(branch), this.#patch(branch, ['--unified=1000000'])]);
+    const secret = (part: string) => CREDENTIAL_FILE.test(pathOf(part)) || findCredentials(part);
+    const withheld = new Set([...partsOf(whole), ...partsOf(patch)].filter(secret).map(pathOf));
+    const shown = partsOf(patch).filter((part) => pathOf(part).startsWith(prefix) && !withheld.has(pathOf(part)));
+    // The patch comes last, because a long result is cut off at the end.
+    return { files, withheld: [...withheld], ...shorten(shown.join('')) };
+  }
+
+  async #changedFiles(branch: string): Promise<string[]> {
     const { worktree, baseCommit } = this.#managed(branch);
-    const common = ['diff', '--no-ext-diff', '--no-textconv', '--no-color'];
-    const files = await this.#read([...common, '--name-status', baseCommit, '--'], worktree);
-    const untracked = await this.#read(['ls-files', '--others', '--exclude-standard'], worktree);
-    const patch = String(redact(await this.#read([...common, baseCommit, '--'], worktree)));
-    return {
-      files: [
-        ...files.split('\n').filter(Boolean).map((line) => line.replaceAll('\t', ' ')),
-        ...untracked.split('\n').filter(Boolean).map((line) => `? ${line}`),
-      ],
-      patch: patch.slice(0, MAX_PATCH),
-      truncated: patch.length > MAX_PATCH,
-    };
+    const [changed, untracked] = await Promise.all([
+      this.#read([...DIFF, '--name-status', baseCommit, '--'], worktree),
+      this.#read(['ls-files', '--others', '--exclude-standard'], worktree),
+    ]);
+    return [
+      ...changed.split('\n').filter(Boolean).map((line) => line.replaceAll('\t', ' ')),
+      ...untracked.split('\n').filter(Boolean).map((line) => `? ${line}`),
+    ];
+  }
+
+  async #patch(branch: string, options: readonly string[] = []): Promise<string> {
+    const { worktree, baseCommit } = this.#managed(branch);
+    return `${await this.#read([...DIFF, '--no-renames', '--src-prefix=a/', '--dst-prefix=b/', ...options, baseCommit, '--'], worktree)}\n`;
   }
 
   /** The address that pull requests go to. Refuses a remote that pushes to a different place than it fetches from. */
@@ -401,6 +432,20 @@ const unpublished = (commit: string) => [commit, '--not', '--remotes=origin', '-
 
 /** An address can carry a token as its user name. */
 export const withoutUser = (url: string): string => String(redact(url.replace(/^(https?:\/\/)[^/]*@/i, '$1')));
+
+function shorten(patch: string): { truncated: boolean; patch: string } {
+  const safe = String(redact(patch)).trimEnd();
+  return { truncated: safe.length > MAX_PATCH, patch: safe.slice(0, MAX_PATCH) };
+}
+
+/** One part for each file. Lines of content start with a space, + or -, so only Git itself can write this at the start of a line. */
+const partsOf = (patch: string): string[] => patch.split(/(?<=^|\n)(?=diff --git )/).filter((part) => part.startsWith('diff --git '));
+
+/** From "diff --git a/path b/path". Without renames both halves are the same, so the path may contain anything. */
+function pathOf(part: string): string {
+  const names = part.slice('diff --git '.length, part.indexOf('\n'));
+  return names.slice((names.length + 1) / 2).replace(/^"?b\/|"$/g, '');
+}
 
 // --text: otherwise a file marked as binary, or one line in .gitattributes, would hide its content from the check.
 const PATCH = ['diff', '--text', '--no-ext-diff', '--no-textconv', '--no-color', '--unified=0'];

@@ -1,0 +1,9 @@
+{
+  "id": "system-design",
+  "name": "System design",
+  "description": "Divides a system into parts with clear responsibilities.",
+  "version": "1.0.0",
+  "tags": [
+    "architecture"
+  ]
+}

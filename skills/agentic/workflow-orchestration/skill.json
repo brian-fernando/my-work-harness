@@ -1,0 +1,9 @@
+{
+  "id": "workflow-orchestration",
+  "name": "Workflow orchestration",
+  "description": "Splits work between agents and brings it together again.",
+  "version": "1.0.0",
+  "tags": [
+    "agentic"
+  ]
+}

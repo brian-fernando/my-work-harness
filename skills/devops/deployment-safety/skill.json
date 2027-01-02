@@ -1,0 +1,9 @@
+{
+  "id": "deployment-safety",
+  "name": "Deployment safety",
+  "description": "Releases in small steps that can be undone.",
+  "version": "1.0.0",
+  "tags": [
+    "devops"
+  ]
+}

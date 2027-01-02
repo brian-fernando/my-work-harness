@@ -2,12 +2,14 @@ import { type FormEvent, StrictMode, useCallback, useEffect, useState } from 're
 import { createRoot } from 'react-dom/client';
 import { type Approval, call, listen, session, whenSignedOut } from './api.ts';
 import { ActivityPage, AgentsPage, ApprovalsPage, OverviewPage } from './pages.tsx';
+import { RunsPage } from './runs.tsx';
 import { Badge, Button, errorText, Notice, useData } from './ui.tsx';
 import './style.css';
 
 const PAGES = {
   overview: { title: 'Overview', Page: OverviewPage },
   approvals: { title: 'Approval Center', Page: ApprovalsPage },
+  runs: { title: 'Agent work', Page: RunsPage },
   agents: { title: 'Agents', Page: AgentsPage },
   activity: { title: 'Activity', Page: ActivityPage },
 };

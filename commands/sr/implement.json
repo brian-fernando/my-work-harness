@@ -1,0 +1,7 @@
+{
+  "id": "/sr.implement",
+  "title": "Implement a change",
+  "description": "Writes code in the workspace of an approved task.",
+  "risk": "write",
+  "permission": "workspace.write"
+}

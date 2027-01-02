@@ -1,0 +1,9 @@
+{
+  "id": "interface-design",
+  "name": "User interface design",
+  "description": "Designs flows and screens around what people need to do.",
+  "version": "1.0.0",
+  "tags": [
+    "frontend"
+  ]
+}

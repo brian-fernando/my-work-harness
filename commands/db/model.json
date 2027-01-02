@@ -1,0 +1,9 @@
+{
+  "id": "/db.model",
+  "title": "Design a data model",
+  "description": "Designs tables, keys and constraints for the data in the request, with the reads they serve.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "database-engineer",
+  "instructions": "Design the storage for the data in the request.\n1. Read all existing migrations in order and the code that opens the database. Follow the project's conventions.\n2. Check whether an existing table already holds this data or should be extended.\n3. Write down the rules the data must obey, and the main reads and writes. Ask if the request leaves ownership, uniqueness or how long data is kept open and the answer changes the tables.\n4. Design the tables, and give each rule a constraint where the database can enforce it.\nReport fields:\n- summary: the tables and the most important choice.\n- deliverables: the complete DDL in the project's migration format, then one item for each table with what one row means, its rules and its delete behavior, then the main queries with the index each one uses.\n- knownIssues: rules that only code can enforce.\n- risks: growth, private data, and choices that are hard to reverse.\n- recommendations: alternatives you rejected, with the reason.\n- nextSteps: effects on existing data, and code that has to change."
+}

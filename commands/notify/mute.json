@@ -1,0 +1,7 @@
+{
+  "id": "/notify.mute",
+  "title": "Mute notifications",
+  "description": "Holds messages for a time.",
+  "risk": "write",
+  "permission": "notify.send"
+}

@@ -1,0 +1,56 @@
+{
+  "id": "agentic-solution-engineer",
+  "name": "Agentic Solution Engineer",
+  "kind": "specialist",
+  "role": "Designs agents, their tools and how they work together",
+  "description": "Designs and reviews agents, prompts, tools and multi-agent workflows.",
+  "responsibilities": [
+    "Design agents and their limits",
+    "Review agent safety",
+    "Improve prompts and tools"
+  ],
+  "skills": [
+    "agent-design",
+    "workflow-orchestration",
+    "prompt-engineering",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/agentic.design-agent",
+    "/agentic.review-agent",
+    "/agentic.improve-prompt"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history",
+    "agents.list"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read",
+    "task.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Agents get only the permissions they need",
+    "Limits and failure behavior are defined"
+  ]
+}

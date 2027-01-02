@@ -5,15 +5,19 @@ import { z } from 'zod';
 import { repositoryOf } from '../core/git-governance/github.ts';
 import { OWNER } from '../core/security/owner.ts';
 import { type ErrorCode, HarnessError, messageOf } from '../core/shared/errors.ts';
+import { PROJECT } from './agent-work.ts';
 import type { Harness } from './app.ts';
 
 const DIST = join(import.meta.dirname, '..', 'frontend', 'dist');
 const STREAM_MS = 1_000;
+/** Long enough to report work that is refused at once, such as work for an agent that is not enabled. */
+const START_MS = 1_500;
 const MAX_STREAMS = 20;
 
 const STATUS: Partial<Record<ErrorCode, number>> = {
   NOT_FOUND: 404, INVALID_INPUT: 400, UNAUTHENTICATED: 401, PERMISSION_DENIED: 403, APPROVAL_REQUIRED: 403,
   CONFLICT: 409, RATE_LIMITED: 429, UNAVAILABLE: 503,
+  NOT_ENABLED: 409, LIMIT_REACHED: 409, CANCELLED: 409,
 };
 const TYPES: Record<string, string> = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -21,7 +25,7 @@ const TYPES: Record<string, string> = {
 };
 /** Everything else needs a session, including routes that are added later. */
 const PUBLIC_ROUTES = new Set(['POST /api/session', 'GET /*', 'HEAD /*']);
-const EVENT_GROUPS = { all: '*', refused: '*.denied', approvals: 'approval.*', git: 'git.*', sessions: 'session.*', agents: 'agent.*' };
+const EVENT_GROUPS = { all: '*', refused: '*.denied', approvals: 'approval.*', git: 'git.*', runs: 'run.*', sessions: 'session.*', agents: 'agent.*' };
 
 /**
  * The dashboard's server. It listens on this computer only. Every request except signing in needs a session token,
@@ -94,6 +98,38 @@ export function buildServer(harness: Harness, options: { port: number; dist?: st
     const { id } = parse(z.strictObject({ id: z.uuid() }), request.params);
     const body = parse(z.strictObject({ decision: z.enum(['approve', 'reject']), note: z.string().trim().max(1_000).optional() }), request.body);
     return approvals.decide(id, body.decision, OWNER, body.note || undefined);
+  });
+
+  server.get('/api/runs', async () => {
+    harness.ledger.closeAbandoned();
+    const enabled = new Set(agents.list().filter((item) => item.status === 'enabled').map((item) => item.definition.id));
+    return {
+      runs: harness.ledger.recent(50),
+      spentUsd: harness.ledger.totals().reduce((sum, item) => sum + (item.projectId === PROJECT ? item.costUsd : 0), 0),
+      limitUsd: config.limits.maxCostUsdPerProject,
+      model: config.claude.model,
+      commands: harness.commands.list().flatMap(({ id, title, description, agent, available }) =>
+        agent && available ? [{ id, title, description, agent, enabled: enabled.has(agent) }] : []),
+    };
+  });
+  // Answers once the work has begun, because it can take many minutes. The page then follows the live updates.
+  // The text may have 50,000 characters, and JSON needs up to 6 bytes for each.
+  server.post('/api/runs', { bodyLimit: 400 * 1024 }, async (request, reply) => {
+    const body = parse(z.strictObject({ command: z.string().max(100), request: z.string().trim().min(1).max(50_000) }), request.body);
+    if (!harness.commands.list().some((item) => item.id === body.command && item.agent)) {
+      throw new HarnessError('INVALID_INPUT', 'this command is not done by an agent');
+    }
+    const work = harness.commands.execute(body.command, { request: body.request }, { actor: OWNER });
+    work.catch((error: unknown) => logger.warn('agent work ended early', { command: body.command, error: messageOf(error) }));
+    await Promise.race([work, new Promise((resolve) => setTimeout(resolve, START_MS))]);
+    return reply.code(202).send({ started: true });
+  });
+  server.post('/api/runs/:id/cancel', async (request) => {
+    const { id } = parse(z.strictObject({ id: z.uuid() }), request.params);
+    if (!harness.runtime.cancel(id, OWNER)) {
+      throw new HarnessError('CONFLICT', 'this run has ended, or was started from a command line. Stop it there');
+    }
+    return { cancelled: true };
   });
 
   const agentView = () =>

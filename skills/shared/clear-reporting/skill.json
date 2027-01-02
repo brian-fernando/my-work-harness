@@ -1,0 +1,9 @@
+{
+  "id": "clear-reporting",
+  "name": "Clear reporting",
+  "description": "Writes findings that a person can act on at once.",
+  "version": "1.0.0",
+  "tags": [
+    "shared"
+  ]
+}

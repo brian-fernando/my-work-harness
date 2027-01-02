@@ -1,0 +1,9 @@
+{
+  "id": "query-optimization",
+  "name": "Query optimization",
+  "description": "Makes slow queries fast, based on how they run.",
+  "version": "1.0.0",
+  "tags": [
+    "database"
+  ]
+}

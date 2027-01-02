@@ -1,0 +1,9 @@
+{
+  "id": "/arch.decide",
+  "title": "Write a decision record",
+  "description": "Writes a decision record with the context, the choice, its consequences and when to revisit it.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "software-architect",
+  "instructions": "Write a record of the one decision in the request. If the request holds several decisions, record the main one and list the others under nextSteps. If the choice has not been made, recommend one and give the record the status \"proposed\". Use \"accepted\" only if the request says that it was accepted.\nLook for existing decision records and follow their place, numbering and format. Check whether this decision replaces or contradicts an earlier one.\n\nReport:\n- summary: the decision in one sentence, with its status.\n- deliverables: the suggested file path, then the record with one item per section: title and status; context (the facts and limits that forced a choice); decision; rejected options, each with the reason; consequences, both good and bad; conditions for revisiting it.\n- knownIssues: reasons that the request or the project does not document.\n- risks: consequences that are hard to reverse.\n- recommendations: documents that no longer match.\n- nextSteps: work that follows from it, and other decisions to record.\n\nKeep the record under a page."
+}

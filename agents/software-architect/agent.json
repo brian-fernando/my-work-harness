@@ -1,0 +1,57 @@
+{
+  "id": "software-architect",
+  "name": "Software Architect",
+  "kind": "specialist",
+  "role": "Decides how the system is structured, and why",
+  "description": "Designs components and interfaces, compares options and records decisions.",
+  "responsibilities": [
+    "Design components and their boundaries",
+    "Compare technical options",
+    "Record decisions with reasons",
+    "Review designs for risks"
+  ],
+  "skills": [
+    "system-design",
+    "api-design",
+    "technology-evaluation",
+    "risk-assessment",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/arch.design",
+    "/arch.review",
+    "/arch.compare",
+    "/arch.decide"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Decisions name their trade-offs",
+    "Designs fit the existing code"
+  ]
+}

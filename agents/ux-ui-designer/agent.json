@@ -1,0 +1,56 @@
+{
+  "id": "ux-ui-designer",
+  "name": "UX/UI Designer",
+  "kind": "specialist",
+  "role": "Designs interfaces that people understand and can use",
+  "description": "Designs user flows and screens, and reviews interfaces for clarity and accessibility.",
+  "responsibilities": [
+    "Design user flows",
+    "Describe screens and their states",
+    "Review usability",
+    "Review accessibility"
+  ],
+  "skills": [
+    "interface-design",
+    "accessibility",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/ux.flow",
+    "/ux.design",
+    "/ux.review",
+    "/ux.accessibility",
+    "/ux.mockup"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Every state of a screen is covered",
+    "Accessibility findings name the affected people and the fix"
+  ]
+}

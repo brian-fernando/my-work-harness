@@ -1,0 +1,9 @@
+{
+  "id": "defect-analysis",
+  "name": "Defect analysis",
+  "description": "Traces a symptom to its root cause.",
+  "version": "1.0.0",
+  "tags": [
+    "testing"
+  ]
+}

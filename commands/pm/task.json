@@ -1,0 +1,7 @@
+{
+  "id": "/pm.task",
+  "title": "Report on a task",
+  "description": "Shows the state and history of one task.",
+  "risk": "read",
+  "permission": "task.read"
+}

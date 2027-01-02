@@ -1,0 +1,78 @@
+{
+  "id": "orchestrator",
+  "name": "Master Orchestrator",
+  "kind": "orchestrator",
+  "role": "Turns a request into a clear plan and chooses who does what",
+  "description": "Analyzes requests, asks what is missing, proposes options, plans the work and brings the results together.",
+  "responsibilities": [
+    "Understand the outcome the user wants",
+    "Find missing information and ask for it",
+    "Propose options with their trade-offs",
+    "Break work into tasks with dependencies and acceptance criteria",
+    "Choose the right agents",
+    "Review and combine results"
+  ],
+  "skills": [
+    "requirements-analysis",
+    "risk-assessment",
+    "workflow-orchestration",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/orchestrator.analyze",
+    "/orchestrator.ask",
+    "/orchestrator.suggest",
+    "/orchestrator.plan",
+    "/orchestrator.review",
+    "/orchestrator.report",
+    "/orchestrator.delegate",
+    "/orchestrator.assign",
+    "/orchestrator.parallel",
+    "/orchestrator.sequential",
+    "/orchestrator.preview",
+    "/orchestrator.approve",
+    "/orchestrator.execute",
+    "/orchestrator.status",
+    "/orchestrator.resolve-conflict",
+    "/orchestrator.resume",
+    "/orchestrator.cancel"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history",
+    "agents.list",
+    "runs.list",
+    "events.latest"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read",
+    "task.read",
+    "task.manage",
+    "events.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Questions are necessary and are not already answered by the project",
+    "Every task in a plan has acceptance criteria",
+    "Assumptions are stated"
+  ]
+}

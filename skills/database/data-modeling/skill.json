@@ -1,0 +1,9 @@
+{
+  "id": "data-modeling",
+  "name": "Data modeling",
+  "description": "Designs schemas that keep data correct.",
+  "version": "1.0.0",
+  "tags": [
+    "database"
+  ]
+}

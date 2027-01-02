@@ -1,0 +1,7 @@
+{
+  "id": "/storage.status",
+  "title": "Show storage use",
+  "description": "Shows how much space each task uses.",
+  "risk": "read",
+  "permission": "task.read"
+}

@@ -1,0 +1,7 @@
+{
+  "id": "/pm.waiting-on-me",
+  "title": "List what waits for you",
+  "description": "Lists open questions and approvals, oldest first.",
+  "risk": "read",
+  "permission": "task.read"
+}

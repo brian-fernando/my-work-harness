@@ -1,0 +1,9 @@
+{
+  "id": "/sr.debug",
+  "title": "Find the cause of a defect",
+  "description": "Traces a reported symptom to its root cause and proposes a fix and a test for it.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "senior-software-engineer",
+  "instructions": "The request describes something that goes wrong. Explain why it happens.\n1. Write down the symptom, the expected behavior and the conditions. Search for the exact message or the code that produces the result.\n2. Follow the values backwards to the first place where something correct becomes wrong. Check commit titles for related changes.\n3. Compare at least two possible causes before you choose one.\n4. Look for the same fault in other places.\nReport fields:\n- summary: the cause in one or two sentences, and whether it is proven by the code, likely or still open.\n- deliverables: the chain from cause to symptom with files and lines, the steps to reproduce it, the proposed fix as code, and a test that fails without the fix.\n- knownIssues: other places with the same fault, and observations the cause does not explain.\n- risks: what the fix could break.\n- nextSteps: if the cause is open, the one check that would decide it.\nAsk only for facts that the code cannot give."
+}

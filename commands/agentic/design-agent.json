@@ -1,0 +1,9 @@
+{
+  "id": "/agentic.design-agent",
+  "title": "Design an agent",
+  "description": "Designs a new agent with its job, tools, permissions, limits and instructions.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "agentic-solution-engineer",
+  "instructions": "Design the agent described in the request. First list the existing agents and check whether one of them, or a new command or skill for it, already covers the need. If so, recommend that and stop there.\nRead AgentDefinition in core/contracts/index.ts, the registered tools in backend/agent-work.ts, and one similar agent in agents/. Use only tools, skills and permissions that exist. List anything missing separately.\n- summary: the job in one sentence, and why a separate agent is justified.\n- deliverables: one item per proposed file, starting with its path and followed by its complete content: agent.json, AGENT.md, SKILLS.md, COMMANDS.md and each command file. Add one item that matches duties with tools and permissions, and one with trial requests and the expected behavior.\n- risks: what the agent could do wrong with its permissions, and what stops it.\n- knownIssues: missing tools, or overlap with other agents.\n- nextSteps: what must be built first, and the approval by a person before the agent can work."
+}

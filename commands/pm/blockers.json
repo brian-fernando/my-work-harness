@@ -1,0 +1,7 @@
+{
+  "id": "/pm.blockers",
+  "title": "List blockers",
+  "description": "Lists stuck and failed work with causes.",
+  "risk": "read",
+  "permission": "task.read"
+}

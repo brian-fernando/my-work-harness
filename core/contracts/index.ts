@@ -85,13 +85,18 @@ export const SkillDefinition = z.strictObject({
 });
 export type SkillDefinition = z.infer<typeof SkillDefinition>;
 
-export const CommandDefinition = z.strictObject({
-  id: CommandId,
-  title: text,
-  description: text,
-  risk: Risk,
-  permission: Permission,
-});
+export const CommandDefinition = z
+  .strictObject({
+    id: CommandId,
+    title: text,
+    description: text,
+    risk: Risk,
+    permission: Permission,
+    /** The agent that does the work, and what it is asked to do. Without them, harness code does the work. */
+    agent: slug.optional(),
+    instructions: text.optional(),
+  })
+  .refine(({ agent, instructions }) => (agent === undefined) === (instructions === undefined), 'agent and instructions belong together');
 export type CommandDefinition = z.infer<typeof CommandDefinition>;
 
 export const TaskRequest = z.strictObject({
@@ -111,22 +116,33 @@ export const TaskRequest = z.strictObject({
 });
 export type TaskRequest = z.infer<typeof TaskRequest>;
 
+/** The part of a response that an agent writes. Facts such as changed files and test results come from the harness. */
+const report = {
+  status: z.enum(['completed', 'failed', 'blocked', 'needs-input']),
+  summary: text,
+  questions: z.array(text),
+  deliverables: z.array(text),
+  knownIssues: z.array(text),
+  risks: z.array(text),
+  recommendations: z.array(text),
+  nextSteps: z.array(text),
+};
+const asksWhenItNeedsInput = ({ status, questions }: { status: string; questions: string[] }) => status !== 'needs-input' || questions.length > 0;
+const NO_QUESTION = { path: ['questions'], message: 'needs-input requires at least one question' };
+export const AgentReport = z.strictObject(report).refine(asksWhenItNeedsInput, NO_QUESTION);
+export type AgentReport = z.infer<typeof AgentReport>;
+
 const count = z.int().min(0);
 export const TaskResponse = z
   .strictObject({
+    ...report,
     taskId: text,
     agentId: slug,
     correlationId: z.uuid(),
-    status: z.enum(['completed', 'failed', 'blocked', 'needs-input']),
-    summary: text,
-    deliverables: z.array(text),
     filesModified: uniqueList(text),
     tests: z.strictObject({ executed: count, passed: count, failed: count }),
-    knownIssues: z.array(text),
-    risks: z.array(text),
-    recommendations: z.array(text),
-    nextSteps: z.array(text),
   })
+  .refine(asksWhenItNeedsInput, NO_QUESTION)
   .superRefine((response, ctx) => {
     const { executed, passed, failed } = response.tests;
     if (passed + failed !== executed) {

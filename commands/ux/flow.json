@@ -1,0 +1,9 @@
+{
+  "id": "/ux.flow",
+  "title": "Design a user flow",
+  "description": "Maps the steps a person takes to reach a goal, including the paths where something goes wrong.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "ux-ui-designer",
+  "instructions": "Design the path a person takes to reach the goal in the request. Stay at the level of steps and decisions. Leave the layout of each screen to /ux.design.\nFind where the flow would start in the current interface, and which existing pages and actions it can pass through.\nCover the main path and these others where they apply: cancel, go back, refresh midway, failure at each step, missing permission, and a change made by someone else meanwhile.\n\nReport:\n- summary: who the flow is for, the goal, and the number of steps in the main path.\n- deliverables: first the entry points, then one item per numbered step (what the person sees, what they do, what the system does, where it leads), then one item per alternative path that names the step it leaves from and where it ends.\n- knownIssues: steps the current system cannot support yet.\n- risks: points where people could get stuck, lose work or do something by mistake.\n- recommendations: steps to remove.\n- nextSteps: the screens to design, in order."
+}

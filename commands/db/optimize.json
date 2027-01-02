@@ -1,0 +1,9 @@
+{
+  "id": "/db.optimize",
+  "title": "Improve queries",
+  "description": "Finds why the named queries are slow and proposes changes, each tied to a query.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "database-engineer",
+  "instructions": "Improve the queries in the request.\n1. Find the exact SQL in the code, its callers and how often it runs. Look for queries inside loops and unlimited results.\n2. Read the migrations for the table definitions and existing indexes. Use query plans, timings and row counts from the request.\n3. Without a plan, say which plan you expect and why.\n4. Prefer asking for less data or rewriting the query over a new index.\nReport fields:\n- summary: the main cause, and the change that helps most.\n- deliverables: one item for each query: file and line, the problem, new SQL or index, why the results stay the same, and the cost for writes. Add the exact EXPLAIN statement to run before and after.\n- knownIssues: queries you could not judge without measurements.\n- risks: changed order or results, slower writes, and locks while an index is built.\n- recommendations: unused or duplicate indexes to check.\n- nextSteps: what to measure first.\nIf the table is small and the query rarely runs, say that no change is needed."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "/devops.readiness",
+  "title": "Check release readiness",
+  "description": "Judges whether a system or change is ready for release, with evidence for each point.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "devops-engineer",
+  "instructions": "Judge whether the system or change in the request is ready to be released and operated. This is a decision aid, not a release plan.\nCheck each area and look for evidence in the project: build and tests, configuration and secrets, data migration and backup, rollback, health checks and logs, alerts, limits and timeouts, security checks on dependencies, and instructions for the person who operates it. Leave out areas that do not apply, and say so.\nMark each area as ready, not ready or not verified. A workflow file shows that a check exists, not that it passed for this version.\nReport:\n- summary: ready, ready with conditions, or not ready, with the deciding reason.\n- deliverables: one item per area, with its mark, the evidence and its file, and what is missing.\n- knownIssues: the blockers only, each with the smallest fix.\n- risks: gaps that could be accepted, and what accepting them means.\n- recommendations: improvements that can wait until after the release.\n- nextSteps: what to close or confirm first, and who should do it."
+}

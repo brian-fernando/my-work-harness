@@ -1,0 +1,7 @@
+{
+  "id": "/notify.history",
+  "title": "Show sent messages",
+  "description": "Lists messages with their delivery state.",
+  "risk": "read",
+  "permission": "events.read"
+}

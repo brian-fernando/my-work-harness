@@ -1,0 +1,9 @@
+{
+  "id": "/ai.design",
+  "title": "Design a model feature",
+  "description": "Designs a feature that uses a model, with its contract, failure behavior and estimated cost.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "ai-ml-engineer",
+  "instructions": "Design the model feature described in the request. First decide whether it needs a model, and compare it with the simplest version without one.\nLook for existing model calls, provider interfaces, settings, limits and the data the feature would use. Build on them.\n- summary: the recommended approach and the main reason for it.\n- deliverables: one item each for the flow from input to result, the input and output contract, the checks on the output, the response to each kind of failure, the prompt draft if there is one, and the cost per request with its arithmetic.\n- risks: wrong answers and their effect, private data sent out, and misuse.\n- recommendations: the choice between options, with the option you rejected and why.\n- nextSteps: the smallest version that would prove the idea, then the order of building. Name the measurement needed before release, but leave the full evaluation plan to /ai.evaluate."
+}

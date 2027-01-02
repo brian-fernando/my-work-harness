@@ -25,6 +25,13 @@ export class ToolRegistry {
     return [...this.#tools.values()].map((tool) => tool.info);
   }
 
+  /** What a tool expects, as JSON Schema, for the model that may use it. */
+  inputSchema(id: string): Record<string, unknown> {
+    const tool = this.#tools.get(id);
+    if (!tool) throw new HarnessError('NOT_FOUND', `tool ${id} does not exist`);
+    return z.toJSONSchema(tool.handler.input, { io: 'input' });
+  }
+
   async call(id: string, input: unknown, context: InvocationContext): Promise<unknown> {
     const tool = this.#tools.get(id);
     if (!tool) {

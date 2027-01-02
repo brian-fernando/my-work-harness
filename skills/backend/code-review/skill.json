@@ -1,0 +1,9 @@
+{
+  "id": "code-review",
+  "name": "Code review",
+  "description": "Finds real defects in a change.",
+  "version": "1.0.0",
+  "tags": [
+    "backend"
+  ]
+}

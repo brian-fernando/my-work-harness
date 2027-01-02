@@ -6,6 +6,46 @@ import { TOKEN, write } from '../helpers.ts';
 import { AGENT, git, NAME, project, task, user } from './project.ts';
 
 describe('GitService content and ownership', () => {
+  test('shows agents the changes of a branch without credential files and secrets', async () => {
+    const { harness } = project();
+    const { worktree } = await harness.git.createBranch(task, user);
+    write(worktree, '.env', 'DB_PASSWORD=hunter2\n');
+    write(worktree, 'my keys/a b.pem', 'hunter2\n');
+    write(worktree, 'pay.ts', `const key = '${TOKEN}'; // hunter2\n`);
+    write(worktree, 'ok.txt', 'diff --git a/x b/x\nvisible\n');
+    write(worktree, 'readme.md', 'changed\n');
+    git(worktree, 'add', '--force', '.');
+    const { patch, withheld, files } = await harness.git.diffForAgents(NAME);
+    expect(withheld.toSorted()).toEqual(['.env', 'my keys/a b.pem', 'pay.ts']);
+    expect(files).toHaveLength(5);
+    expect(patch).not.toContain('hunter2');
+    expect(patch).toContain('+visible');
+    expect(patch).toContain('-hello\n+changed');
+    const part = await harness.git.diffForAgents(NAME, 'ok');
+    expect(part.patch).toContain('+visible');
+    expect(part.patch).not.toContain('+changed');
+    expect(Object.keys(part).at(-1)).toBe('patch');
+  });
+  test('hides a key from agents when only a line below it changes', async () => {
+    const { root, harness } = project();
+    const body = 'QUJD'.repeat(16);
+    const key = (port: number) => `${['-----BEGIN', 'PRIVATE KEY-----'].join(' ')}\n${body}\n${['-----END', 'PRIVATE KEY-----'].join(' ')}\nport=${port}\n`;
+    write(root, 'notes.txt', key(1));
+    git(root, 'switch', '--quiet', 'develop');
+    git(root, 'add', '.');
+    git(root, 'commit', '--quiet', '-m', 'key');
+    git(root, 'push', '--quiet', 'origin', 'develop');
+    const { worktree } = await harness.git.createBranch(task, user);
+    write(worktree, 'notes.txt', key(2));
+    write(worktree, 'readme.md', `Files with ${['-----BEGIN', 'PRIVATE KEY-----'].join(' ')} are refused.\nafter\n`);
+    git(worktree, 'add', '.');
+    expect(git(worktree, 'diff', '--cached')).toContain(body);
+    const { patch, withheld } = await harness.git.diffForAgents(NAME);
+    expect(withheld).toEqual(['notes.txt']);
+    expect(patch).not.toContain(body);
+    // A header that is only mentioned must not hide what follows.
+    expect(patch).toContain('+after');
+  });
   test('does not run hooks', async () => {
     const { root, harness } = project();
     for (const hook of ['pre-commit', 'post-checkout', 'pre-push', 'reference-transaction']) {

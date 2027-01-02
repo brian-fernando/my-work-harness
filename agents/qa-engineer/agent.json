@@ -1,0 +1,56 @@
+{
+  "id": "qa-engineer",
+  "name": "QA Engineer",
+  "kind": "specialist",
+  "role": "Finds out whether the software does what it should",
+  "description": "Turns requirements into test plans and acceptance checks, and looks for gaps.",
+  "responsibilities": [
+    "Write test plans",
+    "Turn requirements into acceptance checks",
+    "Look for missing cases"
+  ],
+  "skills": [
+    "test-strategy",
+    "defect-analysis",
+    "requirements-analysis",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/qa.plan",
+    "/qa.acceptance",
+    "/qa.review",
+    "/qa.run"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history",
+    "git.diff"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Each requirement has a check",
+    "Risky behavior is tested first"
+  ]
+}

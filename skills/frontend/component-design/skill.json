@@ -1,0 +1,9 @@
+{
+  "id": "component-design",
+  "name": "Component design",
+  "description": "Structures interface code into components and state.",
+  "version": "1.0.0",
+  "tags": [
+    "frontend"
+  ]
+}

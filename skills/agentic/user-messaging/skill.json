@@ -1,0 +1,9 @@
+{
+  "id": "user-messaging",
+  "name": "User messaging",
+  "description": "Writes short messages that are safe to send.",
+  "version": "1.0.0",
+  "tags": [
+    "agentic"
+  ]
+}

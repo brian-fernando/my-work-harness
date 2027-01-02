@@ -1,0 +1,7 @@
+{
+  "id": "/system.usage",
+  "title": "Show what agents used",
+  "description": "Adds up runs, tokens and estimated cost for each project and agent.",
+  "risk": "read",
+  "permission": "events.read"
+}

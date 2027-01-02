@@ -33,7 +33,7 @@ export function agentJson(overrides: Record<string, unknown> = {}): Record<strin
     responsibilities: ['Implement endpoints'],
     skills: [],
     commands: ['/system.health'],
-    tools: ['repo.read-file'],
+    tools: ['test.read'],
     permissions: ['repo.read', 'events.read'],
     contracts: { input: 'task-request@1', output: 'task-response@1' },
     memory: { scopes: ['project'] },

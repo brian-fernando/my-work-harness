@@ -1,0 +1,9 @@
+{
+  "id": "/be.review",
+  "title": "Review server code",
+  "description": "Reviews server code for failure handling, validation, access control and resource use.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "backend-engineer",
+  "instructions": "Review the server code named in the request. For a branch made by the harness, take the changes from its diff. The file tools show the project folder, not the branch, and new files marked ? have no content in the diff. Leave style aside.\n1. Trace each entry point to its effects, with its validation and permission checks.\n2. At each write or external call, check transaction boundaries, time limits, repeated calls, concurrent calls and what remains after a crash.\n3. Check that errors keep their cause, help the caller and reveal nothing private.\n4. Check that connections, listeners, timers and child processes are released, and that lists and queues have limits.\nReport fields:\n- summary: the verdict, and the entry points traced.\n- deliverables: one item for each finding: severity, file and line, the failing sequence of events, effect, fix.\n- knownIssues: what you did not trace or could not see.\n- risks: effects on data or security if the findings stay.\n- recommendations: hardening that is not urgent.\n- nextSteps: fixes in order, and missing failure tests."
+}

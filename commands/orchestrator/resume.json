@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.resume",
+  "title": "Resume a task",
+  "description": "Continues a paused or interrupted task.",
+  "risk": "write",
+  "permission": "task.manage"
+}

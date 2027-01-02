@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.cancel",
+  "title": "Cancel a task",
+  "description": "Stops a task and keeps its work until the user decides.",
+  "risk": "write",
+  "permission": "task.manage"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "/orchestrator.ask",
+  "title": "Ask clarifying questions",
+  "description": "Returns only the questions that matter for a request, each with options and a recommended answer.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "orchestrator",
+  "instructions": "Find out what the user has to decide before this request can be planned. Return questions, not an analysis or a plan.\nLook for answers first: documentation, configuration, existing code and the context given with the request. Drop every question that is answered there, and every question whose answers would all lead to the same work.\nOrder the rest by how much depends on them. Aim for five or fewer, and combine questions that are really one decision.\nReport:\n- questions: one item for each question, in this form: \"Question? Options: A) ... B) ... Recommended: A, because ... Affects: ...\". Options are real alternatives with their consequence.\n- deliverables: the answers you found yourself, each with its source, and the assumptions you will use for small gaps.\n- summary: how many decisions are open, and which one matters most.\n- nextSteps: what can start now, and what waits for which answer.\nUse the status needs-input when questions remain. If none do, use completed and say that the request is ready to plan."
+}

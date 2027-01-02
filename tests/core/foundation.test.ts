@@ -8,7 +8,7 @@ import { loadConfig } from '../../core/config/index.ts';
 import { AgentDefinition, TaskRequest, TaskResponse } from '../../core/contracts/index.ts';
 import { Database, migrate } from '../../core/database/index.ts';
 import { createLogger } from '../../core/observability/logger.ts';
-import { REDACTED, redact } from '../../core/security/redact.ts';
+import { findCredentials, REDACTED, redact } from '../../core/security/redact.ts';
 import { agentJson, open, tempDir, USER, write } from '../helpers.ts';
 
 describe('configuration', () => {
@@ -40,12 +40,13 @@ describe('configuration', () => {
 
 describe('contracts', () => {
   const response = {
-    taskId: 'T-1', agentId: 'qa-engineer', correlationId: crypto.randomUUID(), status: 'completed', summary: 'Done',
+    taskId: 'T-1', agentId: 'qa-engineer', correlationId: crypto.randomUUID(), status: 'completed', summary: 'Done', questions: [],
     deliverables: [], filesModified: [], tests: { executed: 2, passed: 2, failed: 0 },
     knownIssues: [], risks: [], recommendations: [], nextSteps: [],
   };
   test('a task cannot be completed with failing or invented test results', () => {
     expect(TaskResponse.safeParse(response).success).toBe(true);
+    expect(TaskResponse.safeParse({ ...response, status: 'needs-input' }).success).toBe(false);
     expect(TaskResponse.safeParse({ ...response, tests: { executed: 2, passed: 1, failed: 1 } }).success).toBe(false);
     expect(TaskResponse.safeParse({ ...response, tests: { executed: 1, passed: 2, failed: 0 } }).success).toBe(false);
     expect(TaskResponse.safeParse({ ...response, tests: { executed: 2, passed: 0, failed: 0 } }).success).toBe(false);
@@ -72,6 +73,29 @@ describe('contracts', () => {
 });
 
 describe('redaction', () => {
+  test('knows common keys of other services, and encrypted and PGP keys', () => {
+    const body = 'QUJD'.repeat(16);
+    const keys = [
+      ['sk', 'live', 'a1'.repeat(12)].join('_'), ['xoxb', '123456789012', 'abcdefghij'].join('-'), `AI${'za'}${'b2'.repeat(17)}c`,
+      ['glpat', 'c3'.repeat(10)].join('-'), ['npm', 'd4'.repeat(18)].join('_'),
+      ['-----BEGIN RSA PRIVATE', `KEY-----\nProc-Type: 4,ENCRYPTED\nDEK-Info: AES-128-CBC,00\n\n${body}\n`].join(' '),
+      ['-----BEGIN PGP PRIVATE', `KEY BLOCK-----\nVersion: 1\n\n${body}\n`].join(' '),
+      ['------BEGIN PRIVATE', `KEY-----\n-${body}\n`].join(' '),
+    ];
+    for (const key of keys) {
+      expect(findCredentials(`x = ${key}`), key).toBe(true);
+      expect(redact(key), key).not.toContain(key.slice(-20, -2));
+    }
+    for (const text of ['xoxb-your-token-here', 'npm_config_cache', '-----BEGIN PRIVATE KEY-----\nComment: none\n']) {
+      expect(findCredentials(text), text).toBe(false);
+      expect(redact(`${text} after`), text).toContain(' after');
+    }
+    const start = performance.now();
+    findCredentials(`-----BEGIN PRIVATE KEY-----${'Comment: '.repeat(20_000)}`);
+    findCredentials(`-----BEGIN PRIVATE KEY-----${'Comment: a\n'.repeat(20_000)}`);
+    redact('-----BEGIN PRIVATE KEY-----'.repeat(4_000));
+    expect(performance.now() - start).toBeLessThan(1_000);
+  });
   test('hides secrets but keeps token counts', () => {
     const jwt = `eyJ${'a'.repeat(10)}.${'b'.repeat(10)}.${'c'.repeat(10)}`;
     expect(

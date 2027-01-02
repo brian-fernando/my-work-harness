@@ -1,0 +1,7 @@
+{
+  "id": "/notify.setup",
+  "title": "Set up notifications",
+  "description": "Registers and verifies an email address or phone number.",
+  "risk": "write",
+  "permission": "notify.send"
+}
