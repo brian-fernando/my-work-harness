@@ -28,6 +28,8 @@ export interface GitOptions {
   token?: string | undefined;
   /** A separate index file, so that the user's staged changes are not touched. */
   index?: string | undefined;
+  /** Keeps every byte. Turn the output into bytes again with Buffer.from(out, 'latin1'). */
+  bytes?: boolean;
   /** Exit codes that are an answer, not a failure. */
   allow?: readonly number[];
 }
@@ -73,12 +75,12 @@ export class GitRunner {
       const child = execFile(
         this.#git as string,
         [...config, '--literal-pathspecs', ...args],
-        { cwd: options.cwd, env, timeout: options.timeoutMs ?? 30_000, maxBuffer: 64 * 1024 * 1024, windowsHide: true },
+        { cwd: options.cwd, env, timeout: options.timeoutMs ?? 30_000, maxBuffer: (options.bytes ? 256 : 64) * 1024 * 1024, encoding: options.bytes ? 'latin1' : 'utf8', windowsHide: true },
         (error, stdout, stderr) => {
           const code = error ? (typeof error.code === 'number' ? error.code : -1) : 0;
           if (code === 0 || options.allow?.includes(code)) return resolve({ code, out: stdout });
           const tooLarge = (error?.code as unknown) === 'ERR_CHILD_PROCESS_STDIO_MAXBUFFER';
-          const reason = tooLarge ? 'there is more than 64 MB of data, which is too much to check' : error?.killed ? 'timed out' : String(redact(stderr.trim() || error?.message || `exit code ${code}`));
+          const reason = tooLarge ? `there is more than ${options.bytes ? 256 : 64} MB of data, which is too much` : error?.killed ? 'timed out' : String(redact(stderr.trim() || error?.message || `exit code ${code}`));
           reject(new HarnessError('UNAVAILABLE', `git ${name} failed: ${reason.slice(0, 1_500)}`));
         },
       );

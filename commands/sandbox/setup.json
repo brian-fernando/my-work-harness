@@ -1,0 +1,7 @@
+{
+  "id": "/sandbox.setup",
+  "title": "Prepare the sandbox",
+  "description": "Downloads and builds the image that code runs in. Needs Docker and the internet.",
+  "risk": "write",
+  "permission": "sandbox.execute"
+}

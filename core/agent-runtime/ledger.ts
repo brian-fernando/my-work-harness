@@ -5,6 +5,7 @@ import type { Database, Row } from '../database/index.ts';
 import type { EventLog } from '../event-bus/index.ts';
 import { redact } from '../security/redact.ts';
 import { HarnessError } from '../shared/errors.ts';
+import { isAlive } from '../shared/process.ts';
 import { costOf, type Usage } from './prices.ts';
 import type { ModelProvider } from './provider.ts';
 
@@ -230,15 +231,6 @@ export class UsageLedger {
 /** The provider's count is an estimate, so some room is added. */
 const withMargin = (tokens: number): number => Math.ceil(tokens * 1.05) + 500;
 const highestInputPrice = ({ prices }: ModelProvider): number => Math.max(prices.input, prices.cacheWrite);
-
-function isAlive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch (error) {
-    return (error as NodeJS.ErrnoException).code === 'EPERM';
-  }
-}
 
 function toRun(row: Row): Run {
   const optional = (name: string, column: string) => (row[column] === null ? {} : { [name]: String(row[column]) });

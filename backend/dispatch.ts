@@ -11,6 +11,8 @@ export const USAGE = `Usage:
   pnpm dashboard                           Build and start the dashboard
   pnpm harness <group.name> [name=value]   Run a command, for example: system.events limit=5
   pnpm harness orchestrator.analyze request="..."   Ask an agent. Your Claude API key pays for it
+  pnpm harness sandbox.setup               Prepare Docker for running code. See docs/SANDBOX.md
+  pnpm harness qa.run [script=test]        Run a script of package.json in the sandbox
   pnpm harness owner set-password          Set or change the password that approves things
   pnpm harness approvals                   List what is waiting for a decision
   pnpm harness approvals approve|reject <id>
@@ -34,8 +36,10 @@ export async function dispatch(harness: Harness, actor: Actor, name: string, res
     const approval = rest.find((item) => item.startsWith('--approval='))?.slice('--approval='.length);
     const input = parseInput(rest.filter((item) => !item.startsWith('--approval=')));
     const id = name.startsWith('/') ? name : `/${name}`;
-    print(await harness.commands.execute(id, input, { actor, ...(approval && { approvalId: approval }) }));
-    return 0;
+    const result = await harness.commands.execute(id, input, { actor, ...(approval && { approvalId: approval }) });
+    print(result);
+    // So that a command after && does not run when the tests failed.
+    return id === '/qa.run' && (result as { status?: string }).status !== 'passed' ? 1 : 0;
   }
 
   const [action, target, extra] = rest;
