@@ -89,7 +89,8 @@ export class Sandbox {
   async setup(signal: AbortSignal): Promise<{ image: string; size: string }> {
     await this.#connect(signal);
     const { code, out } = await this.#services.docker(['build', '--tag', BASE_IMAGE, '-'], { stdin: DOCKERFILE, timeoutMs: SETUP_MS, signal });
-    if (code !== 0) throw new HarnessError('UNAVAILABLE', `the sandbox image could not be built:\n${clean(out).slice(-2_000)}`);
+    // Docker reports an error if another process finished the same image first. Its name depends on its content, so it is the same.
+    if (code !== 0 && !(await this.#exists(BASE_IMAGE))) throw new HarnessError('UNAVAILABLE', `the sandbox image could not be built:\n${clean(out).slice(-2_000)}`);
     this.#services.events.append({ type: 'sandbox.prepared', actor: { kind: 'system', id: 'harness' }, payload: { image: BASE_IMAGE } });
     return { image: BASE_IMAGE, size: await this.#size(BASE_IMAGE) };
   }

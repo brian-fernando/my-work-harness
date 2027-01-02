@@ -1,6 +1,9 @@
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { beforeAll, onTestFinished } from 'vitest';
-import type { Harness } from '../../backend/app.ts';
+import { createHarness, type Harness } from '../../backend/app.ts';
 import { BASE_IMAGE, type SandboxRun } from '../../core/sandbox/index.ts';
 import { open, tempDir, USER, write } from '../helpers.ts';
 
@@ -44,5 +47,13 @@ export const commands = {
 /** Builds the image once, if this computer does not have it yet. */
 export const prepare = () => beforeAll(async () => {
   if (docker('image', 'ls', '--quiet', BASE_IMAGE)) return;
-  await open(tempDir()).sandbox.setup(new AbortController().signal);
+  // Not the helpers for tests, because they clean up when a test ends, and none runs yet.
+  const root = mkdtempSync(join(tmpdir(), 'harness-test-'));
+  const harness = createHarness(root, { masterKey: () => Buffer.alloc(32, 7) });
+  try {
+    await harness.sandbox.setup(new AbortController().signal);
+  } finally {
+    harness.close();
+    rmSync(root, { recursive: true, force: true });
+  }
 }, 600_000);

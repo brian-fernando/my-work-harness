@@ -149,6 +149,13 @@ describe('sandbox rules', () => {
     await expect(empty.run()).rejects.toThrow(/sandbox\.setup/);
     await expect(empty.harness.sandbox.status()).resolves.toMatchObject({ ready: false, reason: expect.stringContaining('sandbox.setup'), runs: [] });
   }, 20_000);
+  test('preparing succeeds if another process finished the same image first, and fails if there is none', async () => {
+    let found = 0;
+    const { harness } = setup((args) => (args[0] === 'build' ? { code: 1, out: 'already exists' } : args[1] === 'inspect' ? { code: found, out: '' } : undefined));
+    await expect(harness.sandbox.setup(new AbortController().signal)).resolves.toMatchObject({ image: expect.stringContaining('/base:') });
+    found = 1;
+    await expect(harness.sandbox.setup(new AbortController().signal)).rejects.toThrow(/could not be built:\nalready exists/);
+  });
   test('agents run only the branch of their task, never the project folder', async () => {
     const { run, harness } = setup();
     harness.agents.approve(AGENT.id, harness.agents.get(AGENT.id).fingerprint, USER);
