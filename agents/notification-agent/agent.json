@@ -1,0 +1,52 @@
+{
+  "id": "notification-agent",
+  "name": "Notification Agent",
+  "kind": "operations",
+  "role": "Reaches the user when something needs attention",
+  "description": "Prepares short, safe messages about finished, waiting and stuck work.",
+  "responsibilities": [
+    "Say what happened and what is needed",
+    "Keep secrets, code and customer data out of messages",
+    "Avoid repeated messages"
+  ],
+  "skills": [
+    "user-messaging",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/notify.setup",
+    "/notify.test",
+    "/notify.preferences",
+    "/notify.mute",
+    "/notify.history",
+    "/notify.retry"
+  ],
+  "tools": [
+    "runs.list",
+    "events.latest"
+  ],
+  "permissions": [
+    "task.read",
+    "events.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 100000,
+    "maxSeconds": 300,
+    "maxRetries": 2,
+    "maxCostUsd": 0.5
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Messages contain no secrets, code or customer data",
+    "The needed action is clear from the first line"
+  ]
+}

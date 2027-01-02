@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.execute",
+  "title": "Carry out a plan",
+  "description": "Carries out an approved plan.",
+  "risk": "write",
+  "permission": "task.manage"
+}

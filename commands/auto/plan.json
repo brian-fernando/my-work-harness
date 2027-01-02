@@ -1,0 +1,9 @@
+{
+  "id": "/auto.plan",
+  "title": "Plan automated tests",
+  "description": "Plans automated tests for a feature or change, each with its level, setup and assertion.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "test-automation-developer",
+  "instructions": "Plan the automated tests for the feature or change in the request, in enough detail for a developer to write them.\nRead the test configuration, the existing test files and their helpers, and the code under test. Reuse the project's runner, folders and naming. List the branches, failure paths and outside dependencies of the code, and choose the lowest level that catches each fault.\nReport:\n- summary: what the tests will protect, how many there are at each level.\n- deliverables: one item per test, most valuable first, with the test name, file, level, setup, action, assertion, and the code change that would make it fail. Then one item for shared helpers or test data, if needed.\n- knownIssues: code that is hard to test, with file and line, and the smallest change that would help.\n- risks: likely causes of flaky results, such as time, files, processes or order, and how the plan avoids them.\n- recommendations: tests you considered and left out, with the reason.\n- nextSteps: the order of writing, and what must exist first."
+}

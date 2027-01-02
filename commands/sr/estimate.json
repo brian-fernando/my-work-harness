@@ -1,0 +1,9 @@
+{
+  "id": "/sr.estimate",
+  "title": "Estimate work",
+  "description": "Estimates the effort for a piece of work as a range, with the reasons and the main unknowns.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "senior-software-engineer",
+  "instructions": "Estimate the work in the request. Do not design it in full.\n1. Find the code that would change, and a comparable existing feature to judge the size by.\n2. Split the work into parts that can be finished separately. Include tests, migration, documentation and review where they apply.\n3. Give each part a low and a high value in working days for one developer who knows the project, and say what would cause the high value. If the user names another unit or team, use that.\n4. Do not simply add up all the high values. Say which parts are likely to go wrong together.\nReport fields:\n- summary: the total range, your confidence and the largest unknown.\n- deliverables: one item for each part: content, files, range, reason.\n- risks: events that would push the work past the range.\n- recommendations: ways to reduce the scope, with what each saves and loses.\n- nextSteps: the shortest investigation that would narrow the range.\nAsk if two readings of the request lead to very different sizes."
+}

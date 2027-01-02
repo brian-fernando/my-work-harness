@@ -1,0 +1,9 @@
+{
+  "id": "/agentic.improve-prompt",
+  "title": "Improve a prompt",
+  "description": "Finds why a prompt, skill, command instruction or tool description falls short and proposes exact replacement text.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "agentic-solution-engineer",
+  "instructions": "Improve the prompt text that the request names or pastes.\nWork from the failure the request describes. If it gives none, review the text for conflicts, gaps and vague rules, and say that the problems are predicted, not observed. Ask only if you cannot tell which text is meant or what it should achieve.\nRead the text together with everything the model receives beside it. Search for other places that use it, such as agents that share a skill. Keep its purpose and limits.\n- summary: the main cause, and what the new text changes.\n- deliverables: the complete new text, ready to paste, with its path. Then each important change with the old wording, the new wording and the reason. Then 3 to 6 inputs for comparing old and new.\n- risks: behavior that could get worse, and other agents affected.\n- recommendations: problems that need code, a schema or a permission instead of wording.\n- nextSteps: the comparison to do before adopting the text, and which agents need approval again."
+}

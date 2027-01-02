@@ -1,0 +1,9 @@
+{
+  "id": "test-automation",
+  "name": "Test automation",
+  "description": "Designs automated tests that are fast and reliable.",
+  "version": "1.0.0",
+  "tags": [
+    "testing"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "/agentic.review-agent",
+  "title": "Review an agent",
+  "description": "Reviews one existing agent in agents/ for a clear job, fitting permissions, safe limits and consistent instructions.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "agentic-solution-engineer",
+  "instructions": "Review the agent in agents/ that the request names. If the name is missing or unclear, ask.\nRead all files in its folder, every skill it lists, the command files that name it, and the shared rules in core/agent-runtime/prompt.ts. Compare it with agents that have similar duties.\nCheck that each duty has a tool, each tool and permission has a duty, the instructions ask for nothing the tools cannot do, the texts do not contradict or repeat each other, the limits suit the work, and boundaries with other agents are clear. For each safety rule, find out whether code enforces it.\n- summary: whether a person could approve the agent as it is, and the main reason.\n- deliverables: one item per finding, most severe first, with its file, the quoted text, the effect and the smallest fix. Then the table of duties, tools and permissions, one row per item.\n- knownIssues: what you could not check.\n- risks: harmful combinations of tools and data, and rules that exist only as text.\n- recommendations: improvements that no finding requires."
+}

@@ -1,0 +1,59 @@
+{
+  "id": "senior-software-engineer",
+  "name": "Senior Software Engineer",
+  "kind": "specialist",
+  "role": "Reviews code and solves hard engineering problems",
+  "description": "Reviews changes, finds the causes of defects and plans refactoring.",
+  "responsibilities": [
+    "Review code for correctness and clarity",
+    "Find root causes",
+    "Plan refactoring",
+    "Estimate work"
+  ],
+  "skills": [
+    "code-review",
+    "defect-analysis",
+    "secure-coding",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/sr.review",
+    "/sr.debug",
+    "/sr.refactor-plan",
+    "/sr.estimate",
+    "/sr.implement",
+    "/git.pull-request-review"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history",
+    "git.diff"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Findings name a file, a concrete failure and a fix",
+    "Findings are real, not matters of taste"
+  ]
+}

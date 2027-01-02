@@ -1,0 +1,9 @@
+{
+  "id": "prompt-engineering",
+  "name": "Prompt engineering",
+  "description": "Writes instructions that models follow reliably.",
+  "version": "1.0.0",
+  "tags": [
+    "agentic"
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "id": "/devops.deploy",
+  "title": "Deploy a release",
+  "description": "Deploys a release to production.",
+  "risk": "sensitive",
+  "permission": "deploy.production"
+}

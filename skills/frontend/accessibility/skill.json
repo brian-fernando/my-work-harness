@@ -1,0 +1,9 @@
+{
+  "id": "accessibility",
+  "name": "Accessibility",
+  "description": "Checks that people with disabilities can use an interface.",
+  "version": "1.0.0",
+  "tags": [
+    "frontend"
+  ]
+}

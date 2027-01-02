@@ -1,0 +1,7 @@
+{
+  "id": "/auto.implement",
+  "title": "Write automated tests",
+  "description": "Writes tests in the workspace of an approved task.",
+  "risk": "write",
+  "permission": "workspace.write"
+}

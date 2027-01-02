@@ -1,0 +1,9 @@
+{
+  "id": "service-design",
+  "name": "Service design",
+  "description": "Plans server code that stays correct when things fail.",
+  "version": "1.0.0",
+  "tags": [
+    "backend"
+  ]
+}

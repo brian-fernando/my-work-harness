@@ -1,0 +1,9 @@
+{
+  "id": "/fe.review",
+  "title": "Review interface code",
+  "description": "Finds defects in interface code: behavior, state, accessibility and speed.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "frontend-engineer",
+  "instructions": "Review the interface code in the request. For a branch made by the harness, take the changes from its diff. The file tools show the project folder, not the branch, and new files marked ? have no content in the diff. Keep to interface code.\nTrace the first load, no data, a slow or failed request, a double click, and newer data arriving during an edit. Then check keyboard use and labels, unsafe insertion of HTML or links, repeated logic that a shared component covers, and work repeated on each render or event.\n\nReport:\n- summary: whether the code is ready, and the most serious finding.\n- deliverables: one item per finding, most severe first: severity, file and line, the steps that trigger it, what the person sees, and the fix.\n- knownIssues: content you could not see, behavior to confirm in a browser, and problems that were there before the change.\n- risks: other screens affected by the change.\n- recommendations: optional simplifications, separate from defects.\n- nextSteps: fixes needed before merging, then behavior worth testing."
+}

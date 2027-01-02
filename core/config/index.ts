@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { z } from 'zod';
+import { CLAUDE_MODELS } from '../agent-runtime/prices.ts';
 import { HarnessError, messageOf } from '../shared/errors.ts';
 
 export const ALWAYS_PROTECTED = ['main', 'develop', 'staging'] as const;
@@ -24,6 +25,14 @@ const HarnessConfig = z.strictObject({
     })
     .prefault({}),
   dashboard: z.strictObject({ port: z.int().min(1_024).max(65_535).default(4_870) }).prefault({}),
+  claude: z
+    .strictObject({
+      /** Only models whose prices the harness knows, because it cannot enforce a cost limit without them. */
+      model: z.enum(CLAUDE_MODELS).default('claude-opus-5-6'),
+      effort: z.enum(['low', 'medium', 'high', 'xhigh', 'max']).default('medium'),
+      maxOutputTokens: z.int().min(4_000).max(128_000).default(32_000),
+    })
+    .prefault({}),
   limits: z
     .strictObject({
       maxTokensPerTask: z.int().positive().default(500_000),

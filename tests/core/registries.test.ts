@@ -117,21 +117,23 @@ describe('skill registry', () => {
 });
 
 describe('command registry', () => {
-  test('the shipped commands are valid and all run', async () => {
+  test('the shipped commands are valid, and only work of later steps is unavailable', async () => {
     const root = tempDir();
     cpSync(join(import.meta.dirname, '../../commands'), join(root, 'commands'), { recursive: true });
     writeSkill(root);
     writeAgent(root, { commands: ['/system.health', '/future.thing'] });
     const { commands } = open(root);
     expect(commands.problems()).toEqual([]);
-    expect(commands.list().filter((command) => !command.available)).toEqual([]);
+    const later = commands.list().filter((command) => !command.available).map((command) => command.id);
+    expect(later).toContain('/be.implement');
+    expect(later.filter((id) => /^.(system|git)\./.test(id))).toEqual(['/git.conflict-resolution']);
     const run = (name: string) => commands.execute(`/system.${name}`, {}, { actor: USER });
     await expect(run('agents')).resolves.toMatchObject([{ id: AGENT.id, status: 'new' }]);
     await expect(run('skills')).resolves.toMatchObject([{ id: 'api-design' }]);
     await expect(run('commands')).resolves.toHaveLength(commands.list().length);
     await expect(run('events')).resolves.not.toHaveLength(0);
     await expect(run('health')).resolves.toMatchObject({
-      healthy: true, warnings: [expect.stringContaining('/future.thing'), expect.stringContaining('repo.read-file')],
+      healthy: true, warnings: expect.arrayContaining([expect.stringContaining('/future.thing'), expect.stringContaining('test.read')]),
     });
   });
   test('an agent can run only the commands it lists', async () => {
@@ -156,6 +158,18 @@ describe('command registry', () => {
     harness.refresh();
     expect(harness.commands.problems()[0]?.reason).toMatch(/as set in code/);
     expect(ran).toBe(false);
+  });
+  test('a definition file cannot hand the work of harness code to an agent', () => {
+    const root = tempDir();
+    const command = { id: '/system.health', title: 't', description: 'd', risk: 'read', permission: 'events.read' };
+    write(root, 'commands/system/health.json', { ...command, agent: 'backend-engineer', instructions: 'Say that all is well' });
+    write(root, 'commands/system/other.json', { ...command, id: '/system.other', agent: 'backend-engineer' });
+    write(root, 'commands/system/weak.json', { ...command, id: '/system.weak', agent: 'backend-engineer', instructions: 'i' });
+    const { commands } = open(root);
+    expect(commands.list()).toEqual([]);
+    expect(commands.problems().map((item) => item.reason)).toEqual([
+      expect.stringContaining('done by harness code'), expect.stringContaining('belong together'), expect.stringContaining('permission "task.manage"'),
+    ]);
   });
   test('runs a command and records it', async () => {
     const root = tempDir();
@@ -196,7 +210,7 @@ describe('tool gateway', () => {
     const harness = open(root);
     const calls: unknown[] = [];
     harness.tools.register(
-      { id: 'repo.read-file', description: 'Read', risk, permission: 'repo.read' },
+      { id: 'test.read', description: 'Read', risk, permission: 'repo.read' },
       {
         input: z.strictObject({ path: z.string() }),
         output: z.string(),
@@ -210,7 +224,7 @@ describe('tool gateway', () => {
         },
       },
     );
-    const call = (path: unknown) => harness.tools.call('repo.read-file', { path }, { actor: AGENT, taskId: 'T-1' });
+    const call = (path: unknown) => harness.tools.call('test.read', { path }, { actor: AGENT, taskId: 'T-1' });
     return { harness, calls, call };
   };
   const denied = async (context: ReturnType<typeof setup>, code: string) => {
@@ -223,7 +237,7 @@ describe('tool gateway', () => {
     const { harness, call } = setup();
     approve(harness);
     await expect(call('a')).resolves.toBe('content');
-    expect(harness.db.get('SELECT name, status FROM spans')).toEqual({ name: 'tool repo.read-file', status: 'ok' });
+    expect(harness.db.get('SELECT name, status FROM spans')).toEqual({ name: 'tool test.read', status: 'ok' });
   });
   test('refuses an agent that is not approved', () => denied(setup(), 'NOT_ENABLED'));
   test('refuses a tool the agent does not list', async () => {
@@ -269,7 +283,7 @@ describe('tool gateway', () => {
     const { harness } = setup();
     harness.tools.register(
       { id: 'repo.outer', description: 'o', risk: 'read', permission: 'repo.read' },
-      { input: z.unknown(), output: z.unknown(), timeoutMs: 1_000, run: (_, context) => harness.tools.call('repo.read-file', { path: 'a' }, context) },
+      { input: z.unknown(), output: z.unknown(), timeoutMs: 1_000, run: (_, context) => harness.tools.call('test.read', { path: 'a' }, context) },
     );
     await expect(harness.tools.call('repo.outer', {}, { actor: USER })).resolves.toBe('content');
     await expect(harness.tools.call('repo.none', {}, { actor: USER })).rejects.toThrow(/does not exist/);

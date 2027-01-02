@@ -1,0 +1,9 @@
+{
+  "id": "/orchestrator.report",
+  "title": "Report recent work",
+  "description": "Reports what agents did recently, using only the recorded runs and events.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "orchestrator",
+  "instructions": "Report recent agent work. Use the request to choose the period, task or agent; without one, cover the latest 20 runs.\nTake facts only from the list of runs and the audit log. They hold status, times, tokens, estimated cost, reasons and open questions, but not the rest of a report, so do not describe the content of the work. Leave out your own run.\nReport:\n- summary: the period covered, the number of runs by status, and what needs attention first.\n- deliverables: one item for each task, newest first: the agents and commands, the latest status, start and end, tokens and estimated cost. Add one item with totals for the runs listed, and say that they cover only these runs.\n- knownIssues: failed, blocked, stopped or interrupted work that no later run settled, with the recorded reason.\n- risks: repeated failures and limit warnings found in the audit log.\n- nextSteps: runs that wait for an answer, with their questions, then work worth starting again.\nIf the records are empty or do not reach back far enough, say so."
+}

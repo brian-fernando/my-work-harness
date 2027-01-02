@@ -1,0 +1,9 @@
+{
+  "id": "status-reporting",
+  "name": "Status reporting",
+  "description": "Reports the state of work from records only.",
+  "version": "1.0.0",
+  "tags": [
+    "agentic"
+  ]
+}

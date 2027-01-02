@@ -1,0 +1,9 @@
+{
+  "id": "secure-coding",
+  "name": "Secure coding",
+  "description": "Finds and prevents security weaknesses in code.",
+  "version": "1.0.0",
+  "tags": [
+    "backend"
+  ]
+}

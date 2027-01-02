@@ -1,0 +1,9 @@
+{
+  "id": "frontend-performance",
+  "name": "Frontend performance",
+  "description": "Finds what makes an interface slow.",
+  "version": "1.0.0",
+  "tags": [
+    "frontend"
+  ]
+}

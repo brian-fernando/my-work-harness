@@ -10,12 +10,17 @@ import { HarnessError, messageOf } from '../shared/errors.ts';
 import { hideSecret } from './redact.ts';
 
 /** Every secret the harness uses. An unknown name is refused, so that a typing mistake is noticed. */
-export const SECRET_NAMES = { 'github.token': 'Pushes working branches and opens pull requests' } as const;
+export const SECRET_NAMES = {
+  'github.token': 'Pushes working branches and opens pull requests',
+  'claude.api-key': 'Runs the agents. Anthropic bills its use',
+} as const;
 export type SecretName = keyof typeof SECRET_NAMES;
 
 /** Only formats that the logs can recognize and hide, even before the value is loaded. Also catches incomplete pastes. */
 const FORMATS: Record<SecretName, { pattern: RegExp; hint: string }> = {
   'github.token': { pattern: /^(github_pat_\w{20,500}|gh[pousr]_[A-Za-z0-9]{20,500})$/, hint: 'a GitHub token that starts with github_pat_ or ghp_' },
+  // Not sk-ant-admin: an administration key can manage the whole organization, and the harness must not hold one.
+  'claude.api-key': { pattern: /^sk-ant-(?!admin)[\w-]{30,500}$/, hint: 'a Claude API key that starts with sk-ant-, but not an admin key' },
 };
 
 /** Secrets are encrypted in the database. They can be set, used by harness code and removed, but never displayed. */

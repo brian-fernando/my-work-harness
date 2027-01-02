@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.sequential",
+  "title": "Run tasks in order",
+  "description": "Runs dependent tasks one after another.",
+  "risk": "write",
+  "permission": "task.manage"
+}

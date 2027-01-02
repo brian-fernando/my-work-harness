@@ -1,0 +1,9 @@
+{
+  "id": "/ux.accessibility",
+  "title": "Check accessibility",
+  "description": "Finds barriers for people with disabilities, naming who is affected and how to fix each one.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "ux-ui-designer",
+  "instructions": "Check the interface named in the request for barriers to people with disabilities. If none is named, start with sign-in and the pages where people make decisions.\nTrace each control and each update in the code: keyboard use, focus movement, names and labels, headings and landmarks, announcements, form errors, text size and zoom, motion. Compute contrast from the defined color values for each theme, and give the ratios.\n\nReport:\n- summary: which tasks are blocked and for whom.\n- deliverables: one item per barrier, blocked tasks first: affected people, what they cannot do, location, WCAG criterion with its level, and the fix in terms of the element or attribute to change.\n- knownIssues: checks that need a person with a keyboard, zoom or a screen reader, each with the steps to follow and the expected result.\n- risks: fixes that could break something for another group.\n- recommendations: changes to shared components that fix several barriers at once.\n- nextSteps: the order of fixes.\n\nDo not declare the interface compliant. Say what you checked and found."
+}

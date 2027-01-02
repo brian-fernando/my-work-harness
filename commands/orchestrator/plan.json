@@ -1,0 +1,9 @@
+{
+  "id": "/orchestrator.plan",
+  "title": "Plan the work",
+  "description": "Breaks a request into ordered tasks with agents, dependencies, acceptance criteria, files, a branch and a test approach.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "orchestrator",
+  "instructions": "Plan the request for approval. Read the affected code and list the agents first, so that files and owners are real.\nReport in deliverables:\n- One item for each task: \"Task 1: result. Agent: ... Depends on: none or task numbers. Order: parallel with ... or after ... Acceptance criteria: ... Files likely affected: ...\". Mark files that do not exist yet as new.\n- \"Branch:\" with type and name in the form <type>/<TICKET-1>-<short-description>, in lowercase after the ticket. Types: feature, implementation, bugfix, vulnerability, hotfix, refactor, test, docs. Add the base branch: develop, or main for a hotfix, unless harness.config.json sets others. Ask if the ticket ID, the type or the base of a vulnerability fix is unknown.\n- \"Test approach:\" with what is tested at which level, and who reviews.\nOther fields:\n- summary: the outcome, the number of tasks and the longest chain.\n- questions: decisions that block a task, naming the task.\n- risks: what could overturn the plan.\n- nextSteps: the first task to start after approval."
+}

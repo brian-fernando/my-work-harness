@@ -1,0 +1,9 @@
+{
+  "id": "migration-safety",
+  "name": "Migration safety",
+  "description": "Changes a database without losing data or blocking users.",
+  "version": "1.0.0",
+  "tags": [
+    "database"
+  ]
+}

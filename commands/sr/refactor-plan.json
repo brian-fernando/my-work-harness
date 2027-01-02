@@ -1,0 +1,9 @@
+{
+  "id": "/sr.refactor-plan",
+  "title": "Plan a refactoring",
+  "description": "Plans a refactoring in small steps that each keep the behavior the same.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "senior-software-engineer",
+  "instructions": "Plan how to restructure the code named in the request without changing what it does.\n1. Name the concrete problem the present structure causes, such as a rule kept in three places. If there is no such problem, say that the refactoring is not worth doing.\n2. Find all callers, and the tests that protect the behavior today.\n3. Describe the target structure briefly and compare it with a smaller change.\n4. Divide the way there into steps that can each be reviewed and merged alone, with working code after each one.\nReport fields:\n- summary: the problem, the target and whether it is worth the effort.\n- deliverables: one item for each step in order: files, change, how to confirm that behavior is unchanged. Put steps that add missing tests first.\n- knownIssues: existing defects you noticed. Keep their fixes out of the refactoring steps.\n- risks: behavior that could change unnoticed, such as error types, order or timing.\n- recommendations: a point where it is reasonable to stop early.\n- nextSteps: the first step to approve."
+}

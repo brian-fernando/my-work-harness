@@ -1,0 +1,9 @@
+{
+  "id": "/devops.plan-release",
+  "title": "Plan a release",
+  "description": "Plans a release step by step, with a check after each step and a rollback.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "devops-engineer",
+  "instructions": "Find out what the release contains from the request, the commit titles, the diff of a harness branch if one is named, and the current migrations, configuration and dependencies. Commit titles do not show changed files, so say what you could not confirm. Find out how the project is started, stored and updated today. If the target environment is unknown and the steps depend on it, ask.\nPut the steps in an order where old and new versions stay compatible. Put steps that cannot be undone last.\nReport:\n- summary: what is released, the riskiest part, and whether it can be fully undone.\n- deliverables: numbered items in this order: preconditions, backup, release steps, checks after the release, rollback. Give each step its action, expected result and stop condition, and the rollback its trigger and effect on new data.\n- knownIssues: problems in the release content that should be fixed first.\n- risks: what could go wrong, and the signal that would show it.\n- recommendations: ways to make it safer.\n- nextSteps: decisions and approvals needed first."
+}

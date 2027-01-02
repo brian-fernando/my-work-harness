@@ -1,0 +1,7 @@
+{
+  "id": "/pm.status",
+  "title": "Report status",
+  "description": "Reports what waits for you, what is stuck, in progress, done and next.",
+  "risk": "read",
+  "permission": "task.read"
+}

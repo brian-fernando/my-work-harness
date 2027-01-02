@@ -1,0 +1,9 @@
+{
+  "id": "/fe.plan",
+  "title": "Plan an interface change",
+  "description": "Plans an interface change file by file, with components, state and all screen states.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "frontend-engineer",
+  "instructions": "Plan how to build the interface change in the request. Follow a screen design if one is given. If not, use the existing patterns and state the wording and layout you assume.\nRead the affected page, the shared components, the code that calls the server, and the server route behind it. Confirm that the route returns the needed fields and errors.\n\nReport:\n- summary: the approach, the size of the change, and whether the server has to change.\n- deliverables: one item per file in build order (path, new or changed, what changes); one item for the components reused and any new one with its properties; one item per piece of state with its owner and how it is refreshed; one item each for loading, empty, error and success; one item for keyboard use and focus; one item per behavior worth testing.\n- knownIssues: gaps in the design or in the server data.\n- risks: existing screens that share the changed code.\n- recommendations: simpler variants.\n- nextSteps: the first change to make, and work for other agents."
+}

@@ -9,6 +9,8 @@ export type ErrorCode =
   | 'APPROVAL_REQUIRED'
   | 'UNAUTHENTICATED'
   | 'RATE_LIMITED'
+  | 'LIMIT_REACHED'
+  | 'CANCELLED'
   | 'UNAVAILABLE'
   | 'CONFLICT'
   | 'TIMEOUT';

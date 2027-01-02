@@ -1,0 +1,7 @@
+{
+  "id": "/fe.implement",
+  "title": "Implement an interface change",
+  "description": "Writes interface code in the workspace of an approved task.",
+  "risk": "write",
+  "permission": "workspace.write"
+}

@@ -1,0 +1,9 @@
+{
+  "id": "delivery-pipelines",
+  "name": "Delivery pipelines",
+  "description": "Builds and checks software automatically and securely.",
+  "version": "1.0.0",
+  "tags": [
+    "devops"
+  ]
+}

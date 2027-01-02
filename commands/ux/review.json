@@ -1,0 +1,9 @@
+{
+  "id": "/ux.review",
+  "title": "Review an interface",
+  "description": "Finds what makes an existing interface unclear or hard to use, with a fix for each problem.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "ux-ui-designer",
+  "instructions": "Review the usability of the existing screen, flow or area named in the request. If none is named, review the main pages and say which ones you covered.\nRead the page code, the components it uses and the texts it shows. Walk through the main tasks as a first-time user and as a daily user. Look at the order of information, labels and messages, feedback after actions, missing states, protection against mistakes, and consistency between pages. Mention an accessibility barrier if it blocks a task, and leave the full check to /ux.accessibility.\n\nReport:\n- summary: whether people can finish the main tasks, and the one problem to fix first.\n- deliverables: one item per finding, most severe first: severity, location, what the person experiences, and the smallest fix with replacement text where wording is the problem.\n- knownIssues: what you could not judge from code.\n- risks: findings that can lead to a wrong decision or lost work.\n- recommendations: improvements that go beyond single fixes, and patterns worth keeping.\n- nextSteps: the fixes in a sensible order."
+}

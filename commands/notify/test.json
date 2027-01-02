@@ -1,0 +1,7 @@
+{
+  "id": "/notify.test",
+  "title": "Send a test message",
+  "description": "Sends a test message to a verified contact.",
+  "risk": "write",
+  "permission": "notify.send"
+}

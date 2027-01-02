@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.approve",
+  "title": "Approve a plan",
+  "description": "Records the decision of the user about a plan.",
+  "risk": "write",
+  "permission": "task.manage"
+}

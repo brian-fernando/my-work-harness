@@ -1,0 +1,7 @@
+{
+  "id": "/system.runs",
+  "title": "List agent work",
+  "description": "Lists the latest agent runs with their status, tokens and estimated cost.",
+  "risk": "read",
+  "permission": "events.read"
+}

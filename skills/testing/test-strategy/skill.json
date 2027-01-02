@@ -1,0 +1,9 @@
+{
+  "id": "test-strategy",
+  "name": "Test strategy",
+  "description": "Decides what to test, at which level, and in which order.",
+  "version": "1.0.0",
+  "tags": [
+    "testing"
+  ]
+}

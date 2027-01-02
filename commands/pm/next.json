@@ -1,0 +1,7 @@
+{
+  "id": "/pm.next",
+  "title": "Show what is next",
+  "description": "Shows what starts next and what can go on meanwhile.",
+  "risk": "read",
+  "permission": "task.read"
+}

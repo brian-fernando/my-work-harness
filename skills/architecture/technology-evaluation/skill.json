@@ -1,0 +1,9 @@
+{
+  "id": "technology-evaluation",
+  "name": "Technology evaluation",
+  "description": "Compares technical options on evidence.",
+  "version": "1.0.0",
+  "tags": [
+    "architecture"
+  ]
+}

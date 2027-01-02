@@ -1,0 +1,9 @@
+{
+  "id": "requirements-analysis",
+  "name": "Requirements analysis",
+  "description": "Finds what a request really needs, what is missing and what can be assumed.",
+  "version": "1.0.0",
+  "tags": [
+    "shared"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "/qa.review",
+  "title": "Find missing test cases",
+  "description": "Compares the requirements with the existing tests or checks and lists the cases that are missing.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "qa-engineer",
+  "instructions": "Look for missing cases in the test plan, acceptance checks, tests or harness branch that the request names.\nFirst list the expected behaviors from the requirements, without looking at the tests. Then match each existing check to a behavior. In a branch diff, new files marked ? have no content, so do not call their tests missing. Go through boundaries, forbidden state changes, missing permissions, repeated or cancelled actions, partial failures and restarts, and keep the cases that could happen here.\nUnreliable test code belongs to /auto.review.\nReport:\n- summary: the verdict, the number of missing cases, and the most serious one.\n- deliverables: one item per missing case, most serious first, with the situation, the expected result, the harm if it fails, and the place you searched.\n- knownIssues: behavior in the code that already contradicts a requirement, with file and line.\n- risks: areas you could not judge.\n- recommendations: for each case, add now, add later or accept the gap.\n- nextSteps: the order in which to close the gaps.\nIf nothing important is missing, say so."
+}

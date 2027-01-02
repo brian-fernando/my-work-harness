@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.delegate",
+  "title": "Delegate a task",
+  "description": "Hands a planned task to an agent.",
+  "risk": "write",
+  "permission": "task.manage"
+}

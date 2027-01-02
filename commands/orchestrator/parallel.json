@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.parallel",
+  "title": "Run tasks in parallel",
+  "description": "Runs independent tasks at the same time.",
+  "risk": "write",
+  "permission": "task.manage"
+}

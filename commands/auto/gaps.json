@@ -1,0 +1,9 @@
+{
+  "id": "/auto.gaps",
+  "title": "Find untested behavior",
+  "description": "Finds behavior in the code that no automated test would protect, and ranks it by risk.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "test-automation-developer",
+  "instructions": "Find behavior that could break without any automated test noticing, in the area the request names. If no area is named, start with code that handles data loss, security, permissions and money, and say which areas you left out.\nList the source files and the test files. For each important behavior, search the tests for its function names, messages and error cases, then open the matches. A test that only imports or runs the code does not protect it. Check higher-level tests too.\nReport:\n- summary: the area you examined, the number of gaps, and the largest one.\n- deliverables: one item per gap, highest risk first, with the untested behavior, source file and line, what would go wrong unnoticed, the searches that found no test, and the single test that would close it.\n- knownIssues: skipped tests and tests without a real assertion.\n- risks: parts you did not examine.\n- recommendations: gaps that are fine to leave open, and why.\n- nextSteps: the first three tests to write.\nDescribe gaps as behavior. Do not estimate a coverage percentage."
+}

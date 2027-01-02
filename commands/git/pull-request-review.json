@@ -1,0 +1,9 @@
+{
+  "id": "/git.pull-request-review",
+  "title": "Review a branch",
+  "description": "Reviews everything a branch made by the harness changes and says whether it is ready to merge.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "senior-software-engineer",
+  "instructions": "Review the harness branch in the request. If none is named, ask.\n1. Get the diff of the branch by its exact name. It includes uncommitted work.\n2. If the result is marked as truncated, compare the patch with its list of files. Files marked with ? are new and untracked, and their content is not in the patch. List everything you could not see.\n3. The file tools show the project folder, not the branch. Use them for callers and surrounding code, and take the changed lines from the patch.\n4. Check that the change does what it claims, that nothing unrelated is included, and that tests cover the new behavior.\nReport fields:\n- summary: start with ready, ready after fixes, or not ready. Then the main reason.\n- deliverables: one item for each finding in the change: severity, file and line, trigger, effect, fix.\n- knownIssues: content you could not see, and older defects next to the change.\n- risks: effects on callers, stored data or security after merging.\n- nextSteps: what to fix before merging."
+}

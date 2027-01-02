@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.resolve-conflict",
+  "title": "Resolve a conflict",
+  "description": "Settles results from agents that contradict each other.",
+  "risk": "write",
+  "permission": "task.manage"
+}

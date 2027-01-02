@@ -1,0 +1,56 @@
+{
+  "id": "database-engineer",
+  "name": "Database Engineer",
+  "kind": "specialist",
+  "role": "Designs data storage and keeps data safe",
+  "description": "Designs schemas, reviews migrations and improves queries.",
+  "responsibilities": [
+    "Design schemas",
+    "Review migrations for data loss",
+    "Improve queries and indexes"
+  ],
+  "skills": [
+    "data-modeling",
+    "migration-safety",
+    "query-optimization",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/db.model",
+    "/db.review-migration",
+    "/db.optimize",
+    "/db.migrate"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history",
+    "git.diff"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Migrations can be recovered from",
+    "Index advice names the query that it helps"
+  ]
+}

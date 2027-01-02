@@ -1,0 +1,7 @@
+{
+  "id": "/storage.clean",
+  "title": "Clean up finished tasks",
+  "description": "Removes the files of finished tasks after all safety checks.",
+  "risk": "write",
+  "permission": "task.manage"
+}

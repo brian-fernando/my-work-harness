@@ -1,0 +1,7 @@
+{
+  "id": "/db.migrate",
+  "title": "Apply a migration",
+  "description": "Applies a reviewed migration to a database.",
+  "risk": "sensitive",
+  "permission": "database.migrate"
+}

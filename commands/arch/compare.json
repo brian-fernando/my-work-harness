@@ -1,0 +1,9 @@
+{
+  "id": "/arch.compare",
+  "title": "Compare technical options",
+  "description": "Compares options for a technical choice against the needs of the project and recommends one.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "software-architect",
+  "instructions": "Compare the options for the choice in the request. If it names only one option, add the realistic alternatives, including keeping what the project has. Use /arch.decide to record a choice that has been made.\nDerive the criteria from the request and the project: runtime, platform, existing dependencies, earlier decisions and the code that would change. Search for where the choice would be felt, to estimate the effort of each option.\n\nReport:\n- summary: the recommended option, the criterion that decided it, and how clear the lead is.\n- deliverables: one item with the need and the must-have criteria; one item per excluded option with the reason; one item per remaining option with strengths, weaknesses, migration effort and cost of leaving; one item per deciding criterion that compares the options directly.\n- knownIssues: facts from general knowledge that need checking.\n- risks: the main risks of the recommended option.\n- recommendations: the choice, and what would change it.\n- nextSteps: a small trial if one unknown decides the matter, otherwise the first step of adoption."
+}

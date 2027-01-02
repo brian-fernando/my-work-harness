@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.assign",
+  "title": "Assign a task",
+  "description": "Chooses or changes the agent for a task.",
+  "risk": "write",
+  "permission": "task.manage"
+}

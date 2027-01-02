@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.preview",
+  "title": "Preview a task",
+  "description": "Shows the plan, files, risks and branch before any work starts.",
+  "risk": "read",
+  "permission": "task.read"
+}

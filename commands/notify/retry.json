@@ -1,0 +1,7 @@
+{
+  "id": "/notify.retry",
+  "title": "Send again",
+  "description": "Sends a failed message again.",
+  "risk": "write",
+  "permission": "notify.send"
+}

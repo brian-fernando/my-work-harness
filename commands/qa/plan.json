@@ -1,0 +1,9 @@
+{
+  "id": "/qa.plan",
+  "title": "Write a test plan",
+  "description": "Plans what to test for a feature or change, at which level and in which order, with the riskiest behavior first.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "qa-engineer",
+  "instructions": "Write a test plan for the feature or change in the request.\nLook up the requirements that apply, the code that carries them out, and the tests that already cover it. If a harness branch is named, read its diff. New files marked ? have no content there, so list them as not seen.\nRank the behaviors by risk. For each one, choose a level (unit, integration, end to end or manual) and name the cases, including failures and boundaries. Mention the test data and environment needed.\nReport:\n- summary: the scope, the main risk and the overall approach.\n- deliverables: the plan, one item per behavior in the order to test, with risk, level, cases, and \"covered by <file>\" or \"new\". Then one item with the entry and exit conditions.\n- knownIssues: requirements that cannot be tested as written.\n- risks: what stays untested, and why.\n- recommendations: ways to reduce the test effort.\n- nextSteps: which cases to automate first, and who should take each.\nKeep to the plan. Exact step-by-step acceptance checks belong to /qa.acceptance."
+}

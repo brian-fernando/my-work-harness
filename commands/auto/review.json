@@ -1,0 +1,9 @@
+{
+  "id": "/auto.review",
+  "title": "Review test reliability",
+  "description": "Checks existing tests for flakiness, hidden dependencies and assertions that cannot fail.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "test-automation-developer",
+  "instructions": "Review how reliable the existing tests in the request are. If none are named, start with tests that use time, processes, network, files or a shared database.\nRead each test with its helpers, setup, cleanup and runner configuration. Look for fixed delays, real clocks, shared state, dependence on order, fixed ports or paths, missing await, cleanup that is skipped after a failure, and differences between Windows and Linux. Then ask of each test which code change would make it fail. Commit titles can point to earlier fixes for flaky tests.\nReport:\n- summary: whether the tests can be trusted, and the most serious problem.\n- deliverables: one item per problem, most serious first, with file and line, whether it can fail wrongly or pass wrongly, the cause, and the fix.\n- knownIssues: patterns that repeat across files or sit in a shared helper.\n- risks: causes you suspect but cannot confirm by reading.\n- recommendations: for each test, keep, repair, rewrite or delete.\n- nextSteps: repairs in order, shared helpers first.\nMissing tests belong to /auto.gaps."
+}

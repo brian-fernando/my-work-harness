@@ -1,0 +1,9 @@
+{
+  "id": "/sr.review",
+  "title": "Review existing code",
+  "description": "Finds real defects in the named files or area, each with a concrete failure and a fix.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "senior-software-engineer",
+  "instructions": "Review the code named in the request as it is now in the project. The request names files, a folder or an area such as event handling.\n1. If it names an area, find its files first. If it is too large to read closely, choose the parts where a defect does the most harm and say what you left out.\n2. Read each file completely, then its callers and its tests.\n3. Look for wrong results, unhandled failures, races, missing checks and misleading code.\nReport fields:\n- summary: the overall verdict, the number of findings by severity, and what you read.\n- deliverables: one item for each finding, most severe first: severity, file and line, trigger, effect, fix.\n- knownIssues: parts you did not read or could not judge.\n- risks: what can happen if the serious findings stay.\n- recommendations: improvements that are not defects, at most five.\n- nextSteps: the order in which to fix things.\nIf you find no defects, say so and do not fill the list with minor points."
+}

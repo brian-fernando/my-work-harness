@@ -3,14 +3,13 @@ import { visible } from '../../core/shared/visible.ts';
 import { type Agent, type Agents, type Approval, call, type HarnessEvent, type Overview, type Protection } from './api.ts';
 import { Badge, Button, Empty, errorText, Facts, Notice, Panel, type Tone, useData, when } from './ui.tsx';
 
-interface PageProps { version: number; go: (page: 'overview' | 'approvals' | 'agents' | 'activity') => void }
+export interface PageProps { version: number; go: (page: 'overview' | 'approvals' | 'runs' | 'agents' | 'activity') => void }
 
 export function OverviewPage({ version, go }: PageProps) {
   const { data, error } = useData<Overview>('/overview', version);
   const [check, setCheck] = useState(0);
   const protection = useData<Protection>('/protection', check);
   if (!data) return error ? <Notice tone="bad">{error}</Notice> : <Empty>Loading…</Empty>;
-  const token = data.secrets.find((secret) => secret.name === 'github.token');
   const inactive = data.agents.new + data.agents.changed;
   return (
     <div className="space-y-5">
@@ -48,8 +47,12 @@ export function OverviewPage({ version, go }: PageProps) {
         <dl className="grid gap-3 sm:grid-cols-[10rem_1fr]">
           <dt className="text-muted">Health</dt>
           <dd>{data.healthy ? <Badge tone="good">Healthy</Badge> : <Badge tone="bad">Needs attention</Badge>}</dd>
-          <dt className="text-muted">GitHub token</dt>
-          <dd>{token?.storedAt ? <>Stored {when(token.storedAt)}</> : <>Not stored. Add it with <code className="font-mono">pnpm harness secret set github.token</code></>}</dd>
+          {data.secrets.map(({ name, storedAt }) => (
+            <div key={name} className="contents">
+              <dt className="text-muted">{SECRETS[name] ?? name}</dt>
+              <dd>{storedAt ? <>Stored {when(storedAt)}</> : <>Not stored. Add it with <code className="font-mono">pnpm harness secret set {name}</code></>}</dd>
+            </div>
+          ))}
         </dl>
         {data.problems.length > 0 && <div className="mt-4"><Facts value={data.problems} /></div>}
         {data.warnings.length > 0 && <div className="mt-4 text-warn"><Facts value={data.warnings} /></div>}
@@ -58,6 +61,7 @@ export function OverviewPage({ version, go }: PageProps) {
   );
 }
 
+const SECRETS: Record<string, string> = { 'github.token': 'GitHub token', 'claude.api-key': 'Claude API key' };
 const RULES: Record<string, string> = { deletion: 'block deletion', non_fast_forward: 'block force pushes', pull_request: 'require a pull request' };
 const ruleName = (rule: string) => RULES[rule] ?? rule;
 
@@ -158,7 +162,7 @@ export function AgentsPage({ version }: PageProps) {
     <div className="space-y-5">
       {(failure || error) && <Notice tone="bad">{failure || error}</Notice>}
       {data.problems.length > 0 && <Panel title="Agents that could not be loaded"><Facts value={data.problems} /></Panel>}
-      {data.agents.length === 0 && <Panel title="No agents yet"><Empty>The 14 agents arrive in step 4. Each one stays off until you approve it here.</Empty></Panel>}
+      {data.agents.length === 0 && <Panel title="No agents yet"><Empty>Add one as a folder under agents. It stays off until you approve it here.</Empty></Panel>}
       {data.agents.map((agent) => <AgentPanel key={agent.definition.id} agent={agent} act={act} />)}
     </div>
   );
@@ -194,7 +198,7 @@ function AgentPanel({ agent, act }: { agent: Agent; act: (path: string, body: ob
   );
 }
 
-const GROUPS = { all: 'Everything', refused: 'Refused', approvals: 'Approvals', git: 'Git', agents: 'Agents', sessions: 'Sign-ins' };
+const GROUPS = { all: 'Everything', refused: 'Refused', approvals: 'Approvals', git: 'Git', runs: 'Agent work', agents: 'Agents', sessions: 'Sign-ins' };
 
 export function ActivityPage({ version }: PageProps) {
   const [group, setGroup] = useState<keyof typeof GROUPS>('all');

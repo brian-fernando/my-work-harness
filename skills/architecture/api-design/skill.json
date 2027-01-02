@@ -1,0 +1,9 @@
+{
+  "id": "api-design",
+  "name": "Interface design",
+  "description": "Designs interfaces that are hard to misuse and can change safely.",
+  "version": "1.0.0",
+  "tags": [
+    "architecture"
+  ]
+}

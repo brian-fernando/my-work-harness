@@ -1,0 +1,7 @@
+{
+  "id": "/git.conflict-resolution",
+  "title": "Resolve a merge conflict",
+  "description": "Prepares a resolution on the working branch of a task.",
+  "risk": "write",
+  "permission": "git.write"
+}

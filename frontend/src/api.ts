@@ -21,6 +21,16 @@ export interface Agent {
   };
   status: 'new' | 'changed' | 'disabled' | 'enabled'; fingerprint: string; changes: string[]; files: Record<string, string>;
 }
+export interface Run {
+  id: string; agentId: string; command?: string; taskId: string; request: string; reason?: string;
+  status: 'running' | 'completed' | 'needs-input' | 'blocked' | 'failed' | 'stopped' | 'interrupted';
+  response?: Record<'questions' | 'deliverables' | 'knownIssues' | 'risks' | 'recommendations' | 'nextSteps', string[]> & { summary: string };
+  startedAt: string; endedAt?: string; tokens: number; costUsd: number;
+}
+export interface Runs {
+  runs: Run[]; spentUsd: number; limitUsd: number; model: string;
+  commands: { id: string; title: string; description: string; agent: string; enabled: boolean }[];
+}
 export interface Agents { agents: Agent[]; problems: Problem[] }
 export interface HarnessEvent { seq: number; at: string; type: string; actor: Actor; taskId?: string; payload: Record<string, unknown> }
 

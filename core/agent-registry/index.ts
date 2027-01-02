@@ -15,7 +15,7 @@ export type AgentStatus = 'new' | 'changed' | 'disabled' | 'enabled';
 export interface Agent {
   definition: AgentDefinition;
   systemPrompt: string;
-  /** Covers the agent's files and the skills it uses. */
+  /** Covers the agent's files, the skills it uses and the instructions its commands give. */
   fingerprint: string;
   status: AgentStatus;
   /** Permissions in force now. Empty unless the agent is enabled. */
@@ -34,17 +34,22 @@ export class AgentRegistry {
   readonly #db: Database;
   readonly #events: EventLog;
   readonly #skills: SkillRegistry;
+  readonly #commandInstructions: (agentId: string) => Record<string, string>;
   #agents = new Map<string, Discovered>();
   #problems: DiscoveryProblem[] = [];
 
-  constructor(root: string, db: Database, events: EventLog, skills: SkillRegistry) {
+  constructor(
+    root: string, db: Database, events: EventLog, skills: SkillRegistry,
+    commandInstructions: (agentId: string) => Record<string, string> = () => ({}),
+  ) {
+    this.#commandInstructions = commandInstructions;
     this.#root = root;
     this.#db = db;
     this.#events = events;
     this.#skills = skills;
   }
 
-  /** Call after refreshing the skill registry. */
+  /** Call after refreshing the skills and commands. */
   refresh(): void {
     const agents = new Map<string, Discovered>();
     const problems: DiscoveryProblem[] = [];
@@ -72,15 +77,17 @@ export class AgentRegistry {
           const skill = this.#skills.get(id);
           return [`skill ${id}`, `${skill.name} ${skill.version}: ${skill.description}\n\n${skill.instructions}`];
         });
+        const instructions = this.#commandInstructions(definition.id);
         agents.set(definition.id, {
           files: {
             'agent.json': json,
             ...Object.fromEntries(DOCUMENTS.map((name, index) => [name, documents[index] ?? ''])),
             ...Object.fromEntries(skillFiles),
+            ...instructions,
           },
           definition,
           systemPrompt: documents[0] ?? '',
-          fingerprint: checksum([json, ...documents, ...skillChecksums]),
+          fingerprint: checksum([json, ...documents, ...skillChecksums, ...Object.entries(instructions).flat()]),
         });
       } catch (error) {
         problems.push({ path, reason: messageOf(error) });

@@ -1,0 +1,9 @@
+{
+  "id": "/orchestrator.suggest",
+  "title": "Suggest options and improvements",
+  "description": "Proposes options and improvements for a request, each marked required, recommended or optional.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "orchestrator",
+  "instructions": "Propose better or different ways to reach the outcome of the request. The choice stays with the user, so do not turn the options into a plan.\nLook at how the project solves similar problems today. Consider structure, security, speed, user experience, testing and cost, and keep only what makes a real difference here.\nReport:\n- deliverables: two or three options for the main decision, one item each, in this form: \"Option A: what it is. Gains: ... Costs: ... Effort: small, medium or large. Fits when: ...\". Include the simplest option that works. If only one is sensible, say why.\n- recommendations: first the option you would choose and why, then single improvements. Start each improvement with \"Required:\", \"Recommended:\" or \"Optional:\". Required means that the outcome fails or is unsafe without it.\n- risks: what each option could cause later, such as being hard to reverse.\n- questions: only a preference that would change your choice.\n- summary: the choice to make and your advice.\nIf a suggestion departs from a stated requirement, say so in that item."
+}

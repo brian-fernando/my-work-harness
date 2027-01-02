@@ -10,6 +10,7 @@ export const ROOT = resolve(import.meta.dirname, '..');
 export const USAGE = `Usage:
   pnpm dashboard                           Build and start the dashboard
   pnpm harness <group.name> [name=value]   Run a command, for example: system.events limit=5
+  pnpm harness orchestrator.analyze request="..."   Ask an agent. Your Claude API key pays for it
   pnpm harness owner set-password          Set or change the password that approves things
   pnpm harness approvals                   List what is waiting for a decision
   pnpm harness approvals approve|reject <id>
@@ -103,6 +104,8 @@ async function serve(harness: Harness): Promise<number> {
     process.once('SIGTERM', stop);
   });
   await server.close();
+  await harness.runtime.stop();
+  await harness.commands.settled();
   return 0;
 }
 

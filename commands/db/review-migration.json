@@ -1,0 +1,9 @@
+{
+  "id": "/db.review-migration",
+  "title": "Review a migration",
+  "description": "Checks a migration for data loss, locking, compatibility and a way to recover.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "database-engineer",
+  "instructions": "Review the migration named in the request. If the request contains the SQL, review that. If it is on a branch made by the harness, read the branch diff. New files marked ? have no content there, so ask for their SQL.\n1. Read earlier migrations and the migration runner.\n2. For every statement, check data removed or changed, failure on existing rows, locks and table rewrites, and indexes, triggers or foreign keys lost on the way.\n3. Search the code for uses of everything renamed, removed or made stricter.\n4. Work out the state after a failure halfway, and the way back after success.\nReport fields:\n- summary: start with safe, safe with conditions, or not safe. Then the main reason.\n- deliverables: one item for each finding with the statement, the effect and corrected SQL. Then check queries for before and after with expected results, and recovery steps.\n- knownIssues: facts you cannot see, such as row counts.\n- risks: possible data loss first, then downtime.\n- nextSteps: what to do before applying it, including a tested backup."
+}

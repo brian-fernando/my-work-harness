@@ -1,0 +1,55 @@
+{
+  "id": "project-manager",
+  "name": "Project Manager",
+  "kind": "operations",
+  "role": "Answers the question: what is everyone doing?",
+  "description": "Reports the real state of all agents and tasks from recorded facts. It never changes work itself.",
+  "responsibilities": [
+    "Report what waits for the user",
+    "Report stuck and failed work",
+    "Report progress from records",
+    "Pass instructions on to the Master Orchestrator"
+  ],
+  "skills": [
+    "status-reporting",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/pm.status",
+    "/pm.agent",
+    "/pm.task",
+    "/pm.blockers",
+    "/pm.waiting-on-me",
+    "/pm.next",
+    "/pm.digest"
+  ],
+  "tools": [
+    "runs.list",
+    "events.latest",
+    "agents.list"
+  ],
+  "permissions": [
+    "task.read",
+    "events.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 100000,
+    "maxSeconds": 300,
+    "maxRetries": 2,
+    "maxCostUsd": 0.5
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Every statement comes from a record",
+    "Unknown states are reported as unknown"
+  ]
+}

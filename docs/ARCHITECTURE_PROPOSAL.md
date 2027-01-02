@@ -1,6 +1,6 @@
 # Architecture proposal (Milestone 1)
 
-Status: **approved**. Step 2 is waiting for its pull request to be merged. Step 3 is built. See [GOVERNANCE.md](GOVERNANCE.md).
+Status: **approved**. Steps 1 to 3 are merged. Step 4 is built, except for the first analysis with a real Claude API key. See [GOVERNANCE.md](GOVERNANCE.md) and [AGENTS.md](AGENTS.md).
 Source: [HARNESS_MASTER_PROMPT_V2.1.md](../HARNESS_MASTER_PROMPT_V2.1.md)
 
 ## 1. What was found

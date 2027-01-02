@@ -1,0 +1,9 @@
+{
+  "id": "/arch.review",
+  "title": "Review a design",
+  "description": "Checks a proposed or existing design for structural risks and for its fit with the code.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "software-architect",
+  "instructions": "Review the design in the request. It can be a proposal in the text, a document in the project, or the structure of existing code. Judge the design you were given, and do not replace it with your own.\nFirst restate what it is meant to achieve. Then compare it with the code: real dependencies, data owners and interfaces. Trace its most important operation and its worst failure. Look for broken boundaries, two owners of the same data, missing limits, unsafe repeats, hard-to-reverse choices and parts without a present need.\n\nReport:\n- summary: a verdict (sound, sound with changes, or not ready) and the main reason.\n- deliverables: one item per finding, most severe first: the part concerned, the situation in which it causes harm, the consequence, and the smallest change that resolves it.\n- knownIssues: parts that are not described well enough to judge.\n- risks: risks that remain even after the changes.\n- recommendations: simplifications, and the strengths to keep.\n- nextSteps: what must be settled before building starts, and what can wait."
+}

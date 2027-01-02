@@ -1,0 +1,9 @@
+{
+  "id": "agent-design",
+  "name": "Agent design",
+  "description": "Designs agents with a clear job, few permissions and firm limits.",
+  "version": "1.0.0",
+  "tags": [
+    "agentic"
+  ]
+}

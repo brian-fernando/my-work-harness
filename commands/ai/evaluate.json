@@ -1,0 +1,9 @@
+{
+  "id": "/ai.evaluate",
+  "title": "Plan a model evaluation",
+  "description": "Plans how to measure whether a model feature is good enough, with cases, metrics, a baseline and a release threshold.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "ai-ml-engineer",
+  "instructions": "Write an evaluation plan for the model feature, prompt or model change in the request. This is a plan: report no scores unless you found recorded results in the project, and then name the file.\nFind the code path that users get, its prompt, its output checks, and any existing tests or sample data. Plan to evaluate that whole path.\n- summary: the decision the evaluation supports and the result needed for a yes.\n- deliverables: one item each for the case groups with counts and sources, 5 to 10 concrete sample cases with the expected result, the metric and scoring method per group, the baseline, the threshold with its reason, and the estimated cost of one full run.\n- knownIssues: behavior the plan cannot measure, and missing data or labels.\n- risks: ways the result could mislead, such as few cases, leaks or a biased judge.\n- nextSteps: who prepares cases, labels them and builds the runner, and what triggers a new run.\nAsk if nobody has said which error is worse and the threshold depends on it."
+}

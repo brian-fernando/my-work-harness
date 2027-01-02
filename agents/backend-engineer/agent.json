@@ -1,0 +1,56 @@
+{
+  "id": "backend-engineer",
+  "name": "Backend Engineer",
+  "kind": "specialist",
+  "role": "Builds services and interfaces between systems",
+  "description": "Plans and reviews server code: services, interfaces, errors and security.",
+  "responsibilities": [
+    "Plan server changes",
+    "Design interfaces",
+    "Review server code"
+  ],
+  "skills": [
+    "service-design",
+    "api-design",
+    "secure-coding",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/be.plan",
+    "/be.api-design",
+    "/be.review",
+    "/be.implement"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history",
+    "git.diff"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Error cases are handled",
+    "Input is validated at the boundary"
+  ]
+}

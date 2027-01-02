@@ -1,0 +1,9 @@
+{
+  "id": "/arch.design",
+  "title": "Design a solution",
+  "description": "Designs the components, interfaces and failure behavior for a change to the system.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "software-architect",
+  "instructions": "Design the structure for the change in the request. Produce one design, not a survey of options. If a technology choice is open, take the option that fits the project best and suggest /arch.compare for it.\nRead the architecture notes and the modules the change touches. Trace one similar existing feature from its entry point to storage, and follow its structure unless there is a reason not to.\n\nReport:\n- summary: the design in a few sentences.\n- deliverables: one item per component (new, changed or removed) with its path, responsibility and owned data; one item per interface with inputs, outputs and errors; the main flow as numbered steps; one item per important failure with the intended behavior; the security boundary if data or permissions cross one; and what deliberately stays unchanged.\n- knownIssues: limits the design accepts.\n- risks: what could make the design fail, with an early sign for each.\n- recommendations: what to leave out now.\n- nextSteps: build steps in order, each leaving the system working, with the agent suited to it."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "/notify.preferences",
+  "title": "Change preferences",
+  "description": "Chooses events, channels and quiet hours.",
+  "risk": "write",
+  "permission": "notify.send"
+}

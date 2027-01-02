@@ -1,0 +1,7 @@
+{
+  "id": "/pm.digest",
+  "title": "Write a digest",
+  "description": "Sums up what happened since the last report.",
+  "risk": "read",
+  "permission": "task.read"
+}

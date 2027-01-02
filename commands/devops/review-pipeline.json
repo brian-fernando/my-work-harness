@@ -1,0 +1,9 @@
+{
+  "id": "/devops.review-pipeline",
+  "title": "Review the pipeline",
+  "description": "Reviews the build and test pipeline for wrong results, security weaknesses and wasted time, citing the configuration.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "devops-engineer",
+  "instructions": "Review the build and test pipeline of the project, or the part that the request names.\nRead the workflow files, the package scripts they call, the lock file, the test and build configuration, and any ruleset file that names a required check. Follow one change from pull request to merge, and ask at each step how a broken change could still pass. Then check permissions, pinned versions, untrusted input, secrets, caches, timeouts and work that is done twice.\nReport:\n- summary: whether the result of the pipeline can be trusted, and the most serious finding.\n- deliverables: one item per finding, most serious first, with file and line, what could happen, severity, and the exact configuration change.\n- knownIssues: checks that are missing, such as a platform or build step that nobody tests.\n- risks: settings outside the repository that a person should confirm.\n- recommendations: optional gains in speed or simplicity, with the expected effect.\n- nextSteps: fixes in order, and how to confirm each one.\nMention what is already done well only where a change could undo it."
+}

@@ -1,0 +1,9 @@
+{
+  "id": "/orchestrator.review",
+  "title": "Review results",
+  "description": "Checks results given in the request against what was asked, and finds gaps and contradictions.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "orchestrator",
+  "instructions": "The request or its context contains results, such as agent reports, and what was originally asked. Judge whether the results answer it. If either part is missing, ask for it with the status needs-input.\nList the original requirements and criteria. For each one, look for evidence in the results, and check claims about files against the project. A claim without evidence is unproven. Then compare the results with each other: names, interfaces, assumptions and recommendations that do not fit together.\nReport:\n- summary: start with \"Accept\", \"Accept with changes\" or \"Not ready\", then the deciding reason.\n- deliverables: one item for each requirement: \"Requirement: ... Verdict: met, partly met, not met or unproven. Evidence: ...\".\n- knownIssues: gaps and contradictions, worst first. For a contradiction, give both statements, their sources and the one with better evidence.\n- risks: what could happen if accepted as is.\n- recommendations: work that was added without being asked for, and whether to keep it.\n- questions: contradictions that only the user can settle.\n- nextSteps: each correction, with the agent that should make it."
+}

@@ -15,6 +15,8 @@ export interface InvocationContext {
   correlationId?: string;
   /** An approval to spend on this call, if the operation needs one. */
   approvalId?: string;
+  /** Stops the operation early, for example when the agent that called it is stopped. */
+  signal?: AbortSignal;
 }
 
 export interface Handler<I extends z.ZodType = z.ZodType, O extends z.ZodType = z.ZodType> {
@@ -62,7 +64,7 @@ export async function invoke(
   const start = performance.now();
   try {
     const result = await tracer.span(`${operation.kind} ${operation.id}`, { actor: context.actor.id }, async () => {
-      const output = await withTimeout(handler.timeoutMs, operation.id, (signal) =>
+      const output = await withTimeout(handler.timeoutMs, operation.id, context.signal, (signal) =>
         handler.run(input, { ...context, signal }),
       );
       return parse(handler.output, output, 'INVALID_OUTPUT', operation.id);
@@ -89,7 +91,7 @@ async function requireApproval(
   });
   if (approvalId !== undefined) return approvals.use(approvalId, await request());
   const details = handler.preview
-    ? await withTimeout(handler.timeoutMs, operation.id, (signal) => handler.preview?.(input, { ...context, signal }))
+    ? await withTimeout(handler.timeoutMs, operation.id, context.signal, (signal) => handler.preview?.(input, { ...context, signal }))
     : {};
   const { id, status } = approvals.request(await request(), details);
   throw new HarnessError('APPROVAL_REQUIRED', `${operation.id} needs an approval. Approval ${id} is ${status}`);
@@ -136,19 +138,21 @@ function parse(schema: z.ZodType, value: unknown, code: 'INVALID_INPUT' | 'INVAL
   return parsed.data;
 }
 
-async function withTimeout(ms: number, id: string, work: (signal: AbortSignal) => unknown): Promise<unknown> {
+async function withTimeout(ms: number, id: string, outer: AbortSignal | undefined, work: (signal: AbortSignal) => unknown): Promise<unknown> {
   const controller = new AbortController();
-  let timer: NodeJS.Timeout | undefined;
-  const expired = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => {
-      const error = new HarnessError('TIMEOUT', `${id} did not finish within ${ms} ms`);
-      controller.abort(error);
-      reject(error);
-    }, ms);
-  });
+  const { promise: ended, reject } = Promise.withResolvers<never>();
+  const end = (error: unknown) => {
+    controller.abort(error);
+    reject(error);
+  };
+  const stop = () => end(outer?.reason);
+  outer?.throwIfAborted();
+  outer?.addEventListener('abort', stop, { once: true });
+  const timer = setTimeout(() => end(new HarnessError('TIMEOUT', `${id} did not finish within ${ms} ms`)), ms);
   try {
-    return await Promise.race([Promise.resolve().then(() => work(controller.signal)), expired]);
+    return await Promise.race([Promise.resolve().then(() => work(controller.signal)), ended]);
   } finally {
     clearTimeout(timer);
+    outer?.removeEventListener('abort', stop);
   }
 }

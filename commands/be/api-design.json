@@ -1,0 +1,9 @@
+{
+  "id": "/be.api-design",
+  "title": "Design an interface",
+  "description": "Designs an interface between systems: operations, inputs, outputs, errors and compatibility.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "backend-engineer",
+  "instructions": "Design the contract that the request needs. The contract is the result here, not the code behind it.\n1. Find out who calls it and what they want to achieve. Read the existing interfaces and follow their naming, error format and validation style.\n2. For each operation, define its name, input with types and limits, output, required permission, and whether a repeated call is safe.\n3. Define every error the caller can act on separately, with its code and meaning.\n4. Define limits for lists, paging and sizes. Check whether existing callers keep working.\nReport fields:\n- summary: the operations and the main design choice.\n- deliverables: one item for each operation with its full contract in the schema notation the project uses, and one example of a success and of a failure. Add one item with the shared error list.\n- knownIssues: needs that the contract does not cover.\n- risks: breaking changes, and who is affected.\n- recommendations: alternatives you considered, with the trade-off.\n- nextSteps: what to agree with the callers before building."
+}

@@ -1,0 +1,7 @@
+{
+  "id": "/storage.keep",
+  "title": "Keep files of a task",
+  "description": "Keeps the files of a task from being cleaned up.",
+  "risk": "write",
+  "permission": "task.manage"
+}

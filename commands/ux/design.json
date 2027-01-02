@@ -1,0 +1,9 @@
+{
+  "id": "/ux.design",
+  "title": "Design a screen",
+  "description": "Describes one or more screens in words, with exact wording, actions and all states.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "ux-ui-designer",
+  "instructions": "Describe the screen or screens in the request precisely enough to build them without a picture. If the flow around them is unclear, state the flow you assume in one sentence.\nRead the shared components, the style definitions and the most similar existing page. Reuse their patterns and wording.\n\nReport:\n- summary: the task each screen supports and the main design choice.\n- deliverables, for each screen: one item for its purpose and main action; one item per region from top to bottom with content, exact text and the component to use; one item per action with its label, result and confirmation or undo; one item per state (loading, empty, error, partial or stale, busy, success, very long or very many); one item for narrow windows; one item for keyboard order, focus and announcements.\n- knownIssues: data the screen needs that the system does not provide.\n- risks: where the design could mislead people or lose their work.\n- recommendations: alternatives you considered, with the reason for your choice.\n- nextSteps: what to build first."
+}

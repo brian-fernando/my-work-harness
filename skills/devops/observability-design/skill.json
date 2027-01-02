@@ -1,0 +1,9 @@
+{
+  "id": "observability-design",
+  "name": "Observability",
+  "description": "Makes it possible to see what a running system does.",
+  "version": "1.0.0",
+  "tags": [
+    "devops"
+  ]
+}

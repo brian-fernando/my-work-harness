@@ -1,0 +1,7 @@
+{
+  "id": "/ux.mockup",
+  "title": "Create a mockup",
+  "description": "Creates a viewable mockup in the workspace of the task.",
+  "risk": "write",
+  "permission": "workspace.write"
+}

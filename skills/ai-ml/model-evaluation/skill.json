@@ -1,0 +1,9 @@
+{
+  "id": "model-evaluation",
+  "name": "Model evaluation",
+  "description": "Measures whether a model is good enough for its task.",
+  "version": "1.0.0",
+  "tags": [
+    "ai-ml"
+  ]
+}

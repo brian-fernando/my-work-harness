@@ -1,0 +1,9 @@
+{
+  "id": "/be.plan",
+  "title": "Plan a server change",
+  "description": "Plans a server change step by step, including failures, validation and tests.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "backend-engineer",
+  "instructions": "Plan the server change in the request so that another person can build it.\n1. Find the most similar existing feature and trace it from its entry point to storage. Name the helpers and patterns to reuse.\n2. Describe the new flow: where input is checked, who may call it, which writes share a transaction, and what happens on a repeat, a timeout and a crash halfway.\n3. List the files to add or change, in build order, with the purpose of each change. Include code only where it is easy to get wrong.\nReport fields:\n- summary: the approach and why it fits the project.\n- deliverables: the steps in order, then the failure cases with the result the caller gets, then the tests to write.\n- knownIssues: limits of the approach.\n- risks: what could break for existing callers or data.\n- recommendations: simpler or later options you set aside, with the reason.\n- nextSteps: the first step, and work for other agents.\nIf a public contract needs real design, give an outline and point to /be.api-design."
+}

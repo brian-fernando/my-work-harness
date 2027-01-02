@@ -1,0 +1,7 @@
+{
+  "id": "/orchestrator.status",
+  "title": "Show task status",
+  "description": "Shows the state of a task and its subtasks.",
+  "risk": "read",
+  "permission": "task.read"
+}

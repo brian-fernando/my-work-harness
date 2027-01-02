@@ -1,0 +1,9 @@
+{
+  "id": "risk-assessment",
+  "name": "Risk assessment",
+  "description": "Finds what can go wrong, how likely and how bad it is, and what to do about it.",
+  "version": "1.0.0",
+  "tags": [
+    "shared"
+  ]
+}

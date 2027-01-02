@@ -1,0 +1,9 @@
+{
+  "id": "/qa.acceptance",
+  "title": "Write acceptance checks",
+  "description": "Turns each requirement into checks with a clear pass or fail.",
+  "risk": "write",
+  "permission": "task.manage",
+  "agent": "qa-engineer",
+  "instructions": "Turn the requirements in the request into acceptance checks that decide whether the work can be accepted.\nSplit the request into single behaviors and number them R1, R2 and so on. Look at the project for the real names of screens, commands, fields and messages, so that the checks use them.\nWrite each check as: Given a starting state, When one action happens, Then an observable result. Use concrete values. Give every requirement at least one check for success, and one for refusal or failure where that can happen. Do not describe the implementation or choose test tools.\nReport:\n- summary: how many requirements and checks there are, and whether any requirement has no check.\n- deliverables: one item per check, starting with its requirement number.\n- knownIssues: requirements that are vague, contradictory or cannot be observed, each with a proposed rewording.\n- questions: only expected results that the request and the project leave open.\n- risks: behavior that could pass all checks and still disappoint the user.\n- nextSteps: who should confirm the checks before the work starts."
+}

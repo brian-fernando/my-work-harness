@@ -1,0 +1,55 @@
+{
+  "id": "test-automation-developer",
+  "name": "Test Automation Developer",
+  "kind": "specialist",
+  "role": "Builds automated tests that people can trust",
+  "description": "Plans automated tests, finds coverage gaps and unreliable tests.",
+  "responsibilities": [
+    "Plan automated tests",
+    "Find coverage gaps",
+    "Find unreliable tests"
+  ],
+  "skills": [
+    "test-automation",
+    "test-strategy",
+    "clear-reporting"
+  ],
+  "commands": [
+    "/auto.plan",
+    "/auto.gaps",
+    "/auto.review",
+    "/auto.implement"
+  ],
+  "tools": [
+    "repo.list-files",
+    "repo.read-file",
+    "repo.search",
+    "git.history",
+    "git.diff"
+  ],
+  "permissions": [
+    "repo.read",
+    "git.read"
+  ],
+  "contracts": {
+    "input": "task-request@1",
+    "output": "task-response@1"
+  },
+  "memory": {
+    "scopes": [
+      "project",
+      "task"
+    ]
+  },
+  "limits": {
+    "maxTokens": 400000,
+    "maxSeconds": 900,
+    "maxRetries": 2,
+    "maxCostUsd": 2
+  },
+  "onError": "retry-then-escalate",
+  "evaluation": [
+    "Proposed tests would fail if the behavior broke",
+    "Gaps name the untested behavior"
+  ]
+}

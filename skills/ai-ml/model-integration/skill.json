@@ -1,0 +1,9 @@
+{
+  "id": "model-integration",
+  "name": "Model integration",
+  "description": "Adds models to software with control over cost, failure and data.",
+  "version": "1.0.0",
+  "tags": [
+    "ai-ml"
+  ]
+}

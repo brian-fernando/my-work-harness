@@ -1,0 +1,7 @@
+{
+  "id": "/storage.preview-cleanup",
+  "title": "Preview a cleanup",
+  "description": "Lists what a cleanup would remove, without removing it.",
+  "risk": "read",
+  "permission": "task.read"
+}
